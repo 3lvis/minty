@@ -35,7 +35,10 @@ let package = Package(
         .testTarget(
             name: "MintyTests",
             dependencies: ["MintyCore"],
-            path: "Tests/MintyTests"
+            path: "Tests/MintyTests",
+            resources: [
+                .copy("Fixtures")
+            ]
         ),
     ]
 )

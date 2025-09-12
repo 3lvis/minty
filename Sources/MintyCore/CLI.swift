@@ -15,111 +15,136 @@ public enum CLIError: Error, CustomStringConvertible {
     }
 }
 
-public struct CLI {
-    /// Run CLI with argv-style arguments (first item usually the program name).
-    /// Returns captured stdout text produced by the invoked command.
-    public static func run(arguments: [String]) throws -> String {
-        var args = arguments
-        if !args.isEmpty { args.removeFirst() } // drop program name
+/// Thin CLI wrapper around the Minty core library used by tests.
+///
+/// - The `run(arguments:)` function captures stdout and returns it as a `String`
+///   so tests can assert on CLI output without shelling out to an external process.
+public enum CLI {
+    /// Capture stdout while executing `body`. This function may throw if `body` throws.
+    private static func captureStandardOutput<T>(_ body: () throws -> T) throws -> (T, String) {
+        // Save original stdout FD
+        let originalStdout = dup(STDOUT_FILENO)
+        precondition(originalStdout != -1, "dup failed")
 
-        guard let sub = args.first else {
-            throw CLIError.invalidUsage("No subcommand provided. Use 'pack' or 'failures'.")
+        // Create pipe
+        var fds: [Int32] = [0, 0]
+        precondition(pipe(&fds) == 0, "pipe failed")
+        let readFD = fds[0]
+        let writeFD = fds[1]
+
+        // Redirect stdout -> writeFD
+        fflush(stdout)
+        precondition(dup2(writeFD, STDOUT_FILENO) != -1, "dup2 failed")
+        close(writeFD)
+
+        var result: T!
+        var capturedError: Error?
+        do {
+            result = try body()
+        } catch {
+            capturedError = error
         }
 
-        switch sub {
-        case "pack":
-            var path: String? = nil
-            var output: String? = nil
+        // restore stdout
+        fflush(stdout)
+        precondition(dup2(originalStdout, STDOUT_FILENO) != -1, "dup2 restore failed")
+        close(originalStdout)
 
-            var i = 1
-            while i < args.count {
-                let a = args[i]
-                if a == "-o" || a == "--output" {
-                    i += 1
-                    if i < args.count { output = args[i] }
-                } else if a.hasPrefix("-") {
-                    throw CLIError.invalidUsage("Unknown option '\(a)' for 'pack'")
-                } else {
-                    if path == nil { path = a }
-                }
-                i += 1
+        // read from pipe
+        let fh = FileHandle(fileDescriptor: readFD)
+        let data = fh.readDataToEndOfFile()
+        fh.closeFile()
+
+        // Propagate the captured error if any
+        if let err = capturedError {
+            throw err
+        }
+
+        let out = String(data: data, encoding: .utf8) ?? ""
+        return (result, out)
+    }
+
+    /// Run the CLI with the provided arguments and return what it wrote to stdout.
+    ///
+    /// Expected argument forms (tests use these):
+    /// - ["minty", "pack"]                     -> pack cwd (minty.txt)
+    /// - ["minty", "pack", "<path>"]           -> pack explicit path
+    /// - ["minty", "failures", "-l", "<log>"]  -> parse log file
+    /// - ["minty", "failures", "--latest"]     -> auto-discover latest log
+    public static func run(arguments: [String]) throws -> String {
+        // capture stdout from the invoked operations and return it
+        let (_, captured) = try captureStandardOutput {
+            try runInternal(arguments: arguments)
+        }
+        return captured
+    }
+
+    private static func runInternal(arguments: [String]) throws {
+        guard arguments.count >= 2 else {
+            throw CLIError.invalidUsage("no command provided")
+        }
+
+        // first argument is executable name; the second is command
+        let command = arguments[1]
+
+        switch command {
+        case "pack":
+            // pack [<path>] or pack
+            let pathArg: String
+            if arguments.count >= 3 {
+                pathArg = arguments[2]
+            } else {
+                // default: pack current working directory
+                pathArg = "."
             }
 
-            let resolvedPath = path ?? FileManager.default.currentDirectoryPath
-            return try captureStandardOutput {
-                do {
-                    try Pack.pack(path: resolvedPath, output: output)
-                } catch {
-                    throw CLIError.packFailed(String(describing: error))
-                }
+            do {
+                try Pack.pack(path: pathArg, output: nil)
+            } catch {
+                throw CLIError.packFailed("\(error)")
             }
 
         case "failures":
-            var log: String? = nil
-            var latest = false
-
-            var i = 1
-            while i < args.count {
-                let a = args[i]
-                if a == "-l" || a == "--log" {
-                    i += 1
-                    if i < args.count { log = args[i] }
-                } else if a == "--latest" {
-                    latest = true
-                } else if a.hasPrefix("-") {
-                    throw CLIError.invalidUsage("Unknown option '\(a)' for 'failures'")
-                }
-                i += 1
-            }
-
-            return try captureStandardOutput {
-                do {
-                    if latest {
-                        try Failures.parseLatest()
-                    } else if let l = log {
-                        try Failures.parseLog(at: l)
-                    } else {
-                        throw CLIError.invalidUsage("Either --latest or -l <log> must be provided for 'failures'")
+            // flags: -l <log>   or   --latest   or   "-" for stdin
+            if arguments.count >= 3 {
+                let flag = arguments[2]
+                if flag == "-l" || flag == "--log" {
+                    guard arguments.count >= 4 else { throw CLIError.invalidUsage("missing log path for -l") }
+                    let logPath = arguments[3]
+                    do {
+                        try Failures.parseLog(at: logPath)
+                    } catch {
+                        throw CLIError.failuresFailed("\(error)")
                     }
-                } catch {
-                    throw CLIError.failuresFailed(String(describing: error))
+                } else if flag == "--latest" {
+                    do {
+                        try Failures.parseLatest()
+                    } catch {
+                        throw CLIError.failuresFailed("\(error)")
+                    }
+                } else if flag == "-" {
+                    // Read stdin (support basic piping: read all stdin and parse)
+                    let stdinData = FileHandle.standardInput.readDataToEndOfFile()
+                    if let s = String(data: stdinData, encoding: .utf8) {
+                        let temp = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("minty-stdin-\(UUID().uuidString).log")
+                        try s.write(to: temp, atomically: true, encoding: .utf8)
+                        do {
+                            try Failures.parseLog(at: temp.path)
+                        } catch {
+                            throw CLIError.failuresFailed("\(error)")
+                        }
+                    } else {
+                        throw CLIError.invalidUsage("unable to read stdin")
+                    }
+                } else {
+                    throw CLIError.invalidUsage("unknown failures flag: \(flag)")
                 }
+            } else {
+                throw CLIError.invalidUsage("missing arguments for failures")
             }
 
         default:
-            throw CLIError.invalidUsage("Unknown subcommand '\(sub)'. Use 'pack' or 'failures'.")
+            throw CLIError.invalidUsage("unknown command: \(command)")
         }
     }
-}
-
-/// Helper: capture stdout while executing body and return captured text.
-fileprivate func captureStandardOutput<T>(_ body: () throws -> T) throws -> String {
-    let originalStdout = dup(STDOUT_FILENO)
-
-    var fds: [Int32] = [0, 0]
-    precondition(pipe(&fds) == 0, "pipe() failed")
-    let readFD = fds[0]
-    let writeFD = fds[1]
-
-    fflush(stdout); fflush(stderr)
-    precondition(dup2(writeFD, STDOUT_FILENO) != -1, "dup2 failed")
-    close(writeFD)
-
-    var capturedErr: Error?
-    do {
-        _ = try body()
-    } catch {
-        capturedErr = error
-    }
-
-    fflush(stdout)
-    precondition(dup2(originalStdout, STDOUT_FILENO) != -1, "dup2 restore failed")
-    close(originalStdout)
-
-    let fh = FileHandle(fileDescriptor: readFD)
-    let data = fh.readDataToEndOfFile()
-    fh.closeFile()
-
-    if let err = capturedErr { throw err }
-    return String(data: data, encoding: .utf8) ?? ""
 }
