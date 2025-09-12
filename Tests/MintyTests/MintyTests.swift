@@ -206,4 +206,27 @@ private extension MintyTests {
             NSLocalizedDescriptionKey: "Fixture not found. Tried:\n\(tried)"
         ])
     }
+
+    func testCLIpackDotCreatesMintyTxtInCwd() throws {
+        let fm = FileManager.default
+        let tmpDir = try fm.createTemporaryDirectory(prefix: "minty-cli-dot")
+        defer { try? fm.removeItem(at: tmpDir) }
+
+        // copy fixture into projectDir and run CLI with cwd set to that project
+        let fixtureURL = try Self.fixtureURL(named: "SampleProject")
+        let projectDir = tmpDir.appendingPathComponent("ProjectRoot")
+        try fm.copyItem(at: fixtureURL, to: projectDir)
+
+        let originalWD = fm.currentDirectoryPath
+        fm.changeCurrentDirectoryPath(projectDir.path)
+        defer { fm.changeCurrentDirectoryPath(originalWD) }
+
+        // Run CLI as if user ran: `swift run minty pack .`
+        _ = try CLI.run(arguments: ["minty", "pack", "."])
+
+        // expected behavior: create minty.txt (or minty-1.txt etc.) in cwd
+        let dirContents = try fm.contentsOfDirectory(atPath: projectDir.path)
+        let mintyFiles = dirContents.filter { $0.hasPrefix("minty") && $0.hasSuffix(".txt") }
+        XCTAssertFalse(mintyFiles.isEmpty, "Expected a minty*.txt file to be created in cwd when passing '.' explicitly")
+    }
 }
