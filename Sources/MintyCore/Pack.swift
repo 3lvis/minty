@@ -15,42 +15,47 @@ public enum PackError: Error, CustomStringConvertible {
 
 public struct Pack {
     /// Create a concatenated "pack" file for the project at `path`.
-    /// Writes a human-readable .txt that contains each file preceded by a header:
-    /// ----- FILE: <relative/path> -----
-    /// <file contents or base64 if binary>
+    /// - If `output` is provided it must be a directory path where the file will be written.
+    /// - If `output` is nil the file is written to:
+    ///    - the process current working directory if `path` resolves to the cwd or is "."
+    ///    - otherwise, the parent directory of the project directory (so tests that pass an explicit
+    ///      project path will find the generated file next to the project folder).
+    /// The returned URL is the path of the written file.
     public static func pack(path: String, output: String?) throws -> URL {
         let fm = FileManager.default
 
-        // Resolve and validate source
+        // Resolve input path into an absolute, standardized URL
         let sourceURL = URL(fileURLWithPath: path)
         let resolvedSource = sourceURL.resolvingSymlinksInPath().standardizedFileURL
+
+        // If the caller passed a non-dot path and it doesn't exist, fail early
         if path != "." && !fm.fileExists(atPath: resolvedSource.path) {
             throw PackError.sourceNotFound(resolvedSource.path)
         }
 
-        // canonical cwd
+        // Canonicalize CWD
         let cwdURL = URL(fileURLWithPath: fm.currentDirectoryPath).resolvingSymlinksInPath().standardizedFileURL
 
-        // Determine whether the source refers to cwd
-        let isCwd: Bool = (path == ".") || (resolvedSource.path == cwdURL.path)
+        // Decide whether the provided path refers to the current directory
+        let isCwd = (path == ".") || (resolvedSource.path == cwdURL.path)
 
-        // Determine project root directory to enumerate
-        let projectRoot: URL = {
-            if fm.fileExists(atPath: resolvedSource.path, isDirectory: nil) {
-                var isDir: ObjCBool = false
-                fm.fileExists(atPath: resolvedSource.path, isDirectory: &isDir)
+        // Determine projectDir (the directory we should walk)
+        let projectDir: URL = {
+            var isDir: ObjCBool = false
+            if fm.fileExists(atPath: resolvedSource.path, isDirectory: &isDir) {
                 return isDir.boolValue ? resolvedSource : resolvedSource.deletingLastPathComponent()
             } else {
+                // fallback, shouldn't usually happen because we checked earlier
                 return resolvedSource.deletingLastPathComponent()
             }
         }()
 
-        // Where to write output
+        // Determine where to write the output
         let writeDir: URL
         if let out = output, !out.isEmpty {
             writeDir = URL(fileURLWithPath: out, isDirectory: true)
         } else {
-            writeDir = isCwd ? cwdURL : projectRoot
+            writeDir = isCwd ? cwdURL : projectDir.deletingLastPathComponent()
         }
 
         // Filename base
@@ -60,81 +65,86 @@ public struct Pack {
         // Ensure write dir exists
         try fm.createDirectory(at: writeDir, withIntermediateDirectories: true)
 
-        // Pick non-colliding candidate
-        var candidateURL = writeDir.appendingPathComponent("\(filenameBase).txt")
+        // Pick a non-colliding filename
+        var candidate = writeDir.appendingPathComponent("\(filenameBase).txt")
         var suffix = 2
-        while fm.fileExists(atPath: candidateURL.path) {
-            candidateURL = writeDir.appendingPathComponent("\(filenameBase)-\(suffix).txt")
+        while fm.fileExists(atPath: candidate.path) {
+            candidate = writeDir.appendingPathComponent("\(filenameBase)-\(suffix).txt")
             suffix += 1
         }
 
-        // Enumerate files and build content
-        var outputParts: [String] = []
-        let skipNames: Set<String> = [".git", ".build", "node_modules", ".DS_Store"]
-        let skipSuffixes: [String] = ["*.xcresult"] // not used directly, but we do name checks
-
-        // Use enumerator (skips hidden by options)
+        // Prepare enumeration
         let keys: [URLResourceKey] = [.isDirectoryKey, .isRegularFileKey, .nameKey]
-        let enumerator = fm.enumerator(at: projectRoot, includingPropertiesForKeys: keys, options: [.skipsPackageDescendants, .skipsHiddenFiles], errorHandler: { (url, err) -> Bool in
-            // continue on errors
+        let enumerator = fm.enumerator(at: projectDir, includingPropertiesForKeys: keys, options: [.skipsPackageDescendants, .skipsHiddenFiles], errorHandler: { (url, err) -> Bool in
+            // don't stop on errors
             return true
         })
 
+        var parts: [String] = []
+
+        // Skip certain directory/file names entirely
+        let skipDirNames: Set<String> = [".git", ".build", "node_modules"]
+        func shouldSkip(_ url: URL) -> Bool {
+            if url.path.hasSuffix(".xcresult") { return true }
+            if url.lastPathComponent.hasPrefix("minty") && url.path.hasSuffix(".txt") { return true } // avoid recursion
+            if skipDirNames.contains(url.lastPathComponent) { return true }
+            return false
+        }
+
         while let item = enumerator?.nextObject() as? URL {
-            // Skip the output file(s) if they are inside the project root
-            if candidateURL.deletingLastPathComponent().path == item.deletingLastPathComponent().path {
-                // If the file name starts with "minty", skip it to avoid recursion
-                if item.lastPathComponent.hasPrefix("minty") && item.path.hasSuffix(".txt") {
-                    continue
-                }
-            }
-
-            // Skip by name
-            if skipNames.contains(item.lastPathComponent) {
+            // If the item or its ancestor matches a skip, skip descendants
+            if shouldSkip(item) {
                 enumerator?.skipDescendants()
                 continue
             }
 
-            // Skip .xcresult directories and similar
-            if item.path.hasSuffix(".xcresult") {
-                enumerator?.skipDescendants()
+            // Only regular files
+            let rv = try? item.resourceValues(forKeys: Set(keys))
+            if rv?.isDirectory == true { continue }
+
+            // Compute relative path against projectDir
+            var relPath = item.path
+            if relPath.hasPrefix(projectDir.path + "/") {
+                relPath = String(relPath.dropFirst(projectDir.path.count + 1))
+            } else if relPath == projectDir.path {
+                relPath = item.lastPathComponent
+            }
+
+            // Read file data
+            let data: Data
+            do {
+                data = try Data(contentsOf: item)
+            } catch {
+                // if we can't read a file, add a marker but continue
+                parts.append("----- FILE: \(relPath) -----\n")
+                parts.append("(could not read file: \(error))\n\n")
                 continue
             }
 
-            // Only handle regular files
-            let res = try? item.resourceValues(forKeys: Set(keys))
-            if res?.isDirectory == true { continue }
-
-            // Compute a path relative to projectRoot
-            let relPath = item.path.replacingOccurrences(of: projectRoot.path + "/", with: "")
-
-            // Read data
-            let data = try Data(contentsOf: item)
-
-            // Try to interpret as UTF-8 text
             if let text = String(data: data, encoding: .utf8) {
-                outputParts.append("----- FILE: \(relPath) -----\n")
-                outputParts.append(text)
-                outputParts.append("\n\n")
+                parts.append("----- FILE: \(relPath) -----\n")
+                parts.append(text)
+                if !text.hasSuffix("\n") { parts.append("\n") }
+                parts.append("\n")
             } else {
-                // Binary: write a marker and base64 so it's still a faithful pack
+                // Binary file: base64 encode
+                parts.append("----- FILE (binary): \(relPath) -----\n")
+                parts.append("(binary, \(data.count) bytes — base64 below)\n")
                 let b64 = data.base64EncodedString()
-                outputParts.append("----- FILE (binary): \(relPath) -----\n")
-                outputParts.append("(binary, \(data.count) bytes — base64 below)\n")
-                // To avoid giant single-line base64 in some UIs, chunk it (optional)
-                let chunkSize = 76
+                // chunk base64 for readability
+                let chunk = 76
                 var idx = b64.startIndex
                 while idx < b64.endIndex {
-                    let end = b64.index(idx, offsetBy: chunkSize, limitedBy: b64.endIndex) ?? b64.endIndex
-                    outputParts.append(String(b64[idx..<end]))
-                    outputParts.append("\n")
+                    let end = b64.index(idx, offsetBy: chunk, limitedBy: b64.endIndex) ?? b64.endIndex
+                    parts.append(String(b64[idx..<end]))
+                    parts.append("\n")
                     idx = end
                 }
-                outputParts.append("\n\n")
+                parts.append("\n")
             }
         }
 
-        // Prepend a header with basic metadata
+        // Header
         let header = """
         Pack generated for project: \(projectNameCandidate.isEmpty ? "project" : projectNameCandidate)
         Source path: \(path)
@@ -142,15 +152,15 @@ public struct Pack {
         
         """
 
-        let finalContent = header + outputParts.joined()
+        let final = header + parts.joined()
 
-        // Write final file
+        // Write final content
         do {
-            try finalContent.write(to: candidateURL, atomically: true, encoding: .utf8)
+            try final.write(to: candidate, atomically: true, encoding: .utf8)
         } catch {
-            throw PackError.cannotWrite("Failed to write pack to \(candidateURL.path): \(error)")
+            throw PackError.cannotWrite("Failed to write pack to \(candidate.path): \(error)")
         }
 
-        return candidateURL
+        return candidate
     }
 }
