@@ -14,13 +14,12 @@ final class MintyTests: XCTestCase {
         let temporaryDirectoryURL = try fileManager.createTemporaryDirectory(prefix: "minty-test")
         defer { try? fileManager.removeItem(at: temporaryDirectoryURL) }
 
-        let projectDirectoryURL = temporaryDirectoryURL.appendingPathComponent("MyProject")
-        try fileManager.createMinimalProject(at: projectDirectoryURL)
+        // Copy fixture project into temp directory so Pack.pack has a realistic project
+        let fixtureURL = try Self.fixtureURL(named: "SampleProject")
+        let projectDirectoryURL = temporaryDirectoryURL.appendingPathComponent("SampleProject")
+        try fileManager.copyItem(at: fixtureURL, to: projectDirectoryURL)
 
-        let originalWorkingDirectory = fileManager.currentDirectoryPath
-        fileManager.changeCurrentDirectoryPath(temporaryDirectoryURL.path)
-        defer { fileManager.changeCurrentDirectoryPath(originalWorkingDirectory) }
-
+        // Run pack against copied fixture
         try Pack.pack(path: projectDirectoryURL.path, output: nil)
 
         var directoryContents = try fileManager.contentsOfDirectory(atPath: temporaryDirectoryURL.path)
@@ -50,9 +49,8 @@ final class MintyTests: XCTestCase {
     }
 
     // ---------------------------------------------------------------------
-    // New tests that assert the intended CLI behaviours (pack with no path,
-    // pack with explicit path -> minty-<basename>.txt and failures variants).
-    // These codify the behaviour you'll implement next.
+    // CLI behaviour tests (pack default / explicit path and failures).
+    // These use the provided Fixtures to make the tests deterministic.
     // ---------------------------------------------------------------------
 
     func testCLIpackDefaultCreatesMintyTxtInCwd() throws {
@@ -60,9 +58,10 @@ final class MintyTests: XCTestCase {
         let tmpDir = try fm.createTemporaryDirectory(prefix: "minty-cli-default")
         defer { try? fm.removeItem(at: tmpDir) }
 
-        // make the project in the dir and run pack with no path (cwd is project)
+        // copy fixture into projectDir and run CLI with cwd set to that project
+        let fixtureURL = try Self.fixtureURL(named: "SampleProject")
         let projectDir = tmpDir.appendingPathComponent("ProjectRoot")
-        try fm.createMinimalProject(at: projectDir)
+        try fm.copyItem(at: fixtureURL, to: projectDir)
 
         let originalWD = fm.currentDirectoryPath
         fm.changeCurrentDirectoryPath(projectDir.path)
@@ -82,8 +81,10 @@ final class MintyTests: XCTestCase {
         let tmpDir = try fm.createTemporaryDirectory(prefix: "minty-cli-explicit")
         defer { try? fm.removeItem(at: tmpDir) }
 
+        // copy fixture into MyApp
+        let fixtureURL = try Self.fixtureURL(named: "SampleProject")
         let projectDir = tmpDir.appendingPathComponent("MyApp")
-        try fm.createMinimalProject(at: projectDir)
+        try fm.copyItem(at: fixtureURL, to: projectDir)
 
         let originalWD = fm.currentDirectoryPath
         fm.changeCurrentDirectoryPath(tmpDir.path)
@@ -148,6 +149,7 @@ fileprivate extension FileManager {
     }
 
     /// Create a minimal project structure that `PackService` will accept.
+    /// (kept for compatibility; tests now prefer using Fixtures)
     func createMinimalProject(at url: URL) throws {
         try createDirectory(at: url, withIntermediateDirectories: true)
         // Create a couple of small files so pack file sizes > 0 in collision test.
@@ -155,5 +157,53 @@ fileprivate extension FileManager {
         try "# Minimal\n".write(to: f1, atomically: true, encoding: .utf8)
         let f2 = url.appendingPathComponent("Package.swift")
         try "// placeholder\n".write(to: f2, atomically: true, encoding: .utf8)
+    }
+}
+
+private extension MintyTests {
+    /// Find a fixture by name. Try several likely locations (source layout,
+    /// current working directory, and an optional env override).
+    static func fixtureURL(named name: String) throws -> URL {
+        let fm = FileManager.default
+        let currentFile = URL(fileURLWithPath: #file) // path of this test source at compile-time
+        let testsDir = currentFile.deletingLastPathComponent() // e.g. .../Tests/MintyTests
+        let repoCwd = URL(fileURLWithPath: fm.currentDirectoryPath) // useful when running swift test
+
+        // Allow override via env var for CI or local runs
+        if let override = ProcessInfo.processInfo.environment["MINTY_FIXTURES_DIR"], !override.isEmpty {
+            let overrideURL = URL(fileURLWithPath: override).appendingPathComponent(name)
+            if fm.fileExists(atPath: overrideURL.path) { return overrideURL }
+        }
+
+        // Candidate fixture directories to try (in order)
+        let candidates: [URL] = [
+            // relative to this test source file: Tests/MintyTests/Fixtures/<name>
+            testsDir.appendingPathComponent("Fixtures").appendingPathComponent(name),
+
+            // maybe #file resolved to .../MintyTests/MintyTests.swift (missing Tests/) — try parent + Fixtures
+            testsDir.deletingLastPathComponent().appendingPathComponent("Fixtures").appendingPathComponent(name),
+
+            // repo cwd + Tests/MintyTests/Fixtures/<name>
+            repoCwd.appendingPathComponent("Tests").appendingPathComponent("MintyTests").appendingPathComponent("Fixtures").appendingPathComponent(name),
+
+            // repo cwd + MintyTests/Fixtures/<name> (some SwiftPM layouts)
+            repoCwd.appendingPathComponent("MintyTests").appendingPathComponent("Fixtures").appendingPathComponent(name),
+
+            // repo cwd + Tests/Fixtures/<name> (general)
+            repoCwd.appendingPathComponent("Tests").appendingPathComponent("Fixtures").appendingPathComponent(name)
+        ]
+
+        // Return the first existing candidate
+        for candidate in candidates {
+            if fm.fileExists(atPath: candidate.path) {
+                return candidate
+            }
+        }
+
+        // None found: include helpful diagnostic in the thrown error
+        let tried = candidates.map { $0.path }.joined(separator: "\n")
+        throw NSError(domain: "MintyTests", code: 1, userInfo: [
+            NSLocalizedDescriptionKey: "Fixture not found. Tried:\n\(tried)"
+        ])
     }
 }

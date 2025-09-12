@@ -1,0 +1,2 @@
+-- MINTY PACK for: /Users/nunez/Code/Minty/Tests/MintyTests/Fixtures/SampleProject --
+(placeholder)
