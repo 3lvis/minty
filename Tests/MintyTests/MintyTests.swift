@@ -138,6 +138,116 @@ final class MintyTests: XCTestCase {
         let out = try CLI.run(arguments: ["minty", "failures", "--latest"])
         XCTAssertTrue(out.lowercased().contains("failures from") || out.lowercased().contains("wrote failures report"))
     }
+
+    func testCLIpackDotCreatesMintyTxtInCwd() throws {
+        let fm = FileManager.default
+        let tmpDir = try fm.createTemporaryDirectory(prefix: "minty-cli-dot")
+        defer { try? fm.removeItem(at: tmpDir) }
+
+        // copy fixture into projectDir and run CLI with cwd set to that project
+        let fixtureURL = try Self.fixtureURL(named: "SampleProject")
+        let projectDir = tmpDir.appendingPathComponent("ProjectRoot")
+        try fm.copyItem(at: fixtureURL, to: projectDir)
+
+        let originalWD = fm.currentDirectoryPath
+        fm.changeCurrentDirectoryPath(projectDir.path)
+        defer { fm.changeCurrentDirectoryPath(originalWD) }
+
+        // Run CLI as if user ran: `swift run minty pack .`
+        _ = try CLI.run(arguments: ["minty", "pack", "."])
+
+        // expected behavior: create minty.txt (or minty-1.txt etc.) in cwd
+        let dirContents = try fm.contentsOfDirectory(atPath: projectDir.path)
+        let mintyFiles = dirContents.filter { $0.hasPrefix("minty") && $0.hasSuffix(".txt") }
+        XCTAssertFalse(mintyFiles.isEmpty, "Expected a minty*.txt file to be created in cwd when passing '.' explicitly")
+    }
+
+    // MARK: - .mintyignore + deterministic ordering tests
+
+    /// Ensure default ignored paths (like .git, .build) are NOT included in the pack output.
+    func testPackSkipsDefaultIgnoredEntries() throws {
+        let fm = FileManager.default
+        let tmp = try fm.createTemporaryDirectory(prefix: "minty-ignore-default")
+        defer { try? fm.removeItem(at: tmp) }
+
+        // copy sample fixture project into the tmp dir
+        let fixture = try Self.fixtureURL(named: "SampleProject")
+        let project = tmp.appendingPathComponent("SampleProject")
+        try fm.copyItem(at: fixture, to: project)
+
+        // create default ignored dirs inside project
+        try fm.createDirectory(at: project.appendingPathComponent(".git"), withIntermediateDirectories: true)
+        try "ignore".write(to: project.appendingPathComponent(".git/HEAD"), atomically: true, encoding: .utf8)
+        try fm.createDirectory(at: project.appendingPathComponent(".build"), withIntermediateDirectories: true)
+        try "ignored".write(to: project.appendingPathComponent(".build/xxx"), atomically: true, encoding: .utf8)
+
+        // Run pack -> returns the created file URL
+        let outURL = try Pack.pack(path: project.path, output: nil)
+        let content = try String(contentsOf: outURL, encoding: .utf8)
+
+        XCTAssertFalse(content.contains(".git/"), "Pack must not include .git contents by default")
+        XCTAssertFalse(content.contains(".build/"), "Pack must not include .build contents by default")
+    }
+
+    /// Ensure .mintyignore entries cause files/dirs to be omitted from the pack.
+    func testPackRespectsMintyignoreFile() throws {
+        let fm = FileManager.default
+        let tmp = try fm.createTemporaryDirectory(prefix: "minty-ignore-file")
+        defer { try? fm.removeItem(at: tmp) }
+
+        // copy sample fixture project into the tmp dir
+        let fixture = try Self.fixtureURL(named: "SampleProject")
+        let project = tmp.appendingPathComponent("SampleProject")
+        try fm.copyItem(at: fixture, to: project)
+
+        // create a Fixtures directory inside the project that we'd like to ignore
+        try fm.createDirectory(at: project.appendingPathComponent("Fixtures"), withIntermediateDirectories: true)
+        try "this should be ignored".write(to: project.appendingPathComponent("Fixtures/ignored.txt"), atomically: true, encoding: .utf8)
+
+        // create a file matching a glob pattern we want ignored
+        try "log contents".write(to: project.appendingPathComponent("server.log"), atomically: true, encoding: .utf8)
+
+        // write .mintyignore: ignore Fixtures and *.log
+        let mintyignore = """
+    # ignore fixtures dir and logs
+    Fixtures
+    *.log
+    
+    """
+        try mintyignore.write(to: project.appendingPathComponent(".mintyignore"), atomically: true, encoding: .utf8)
+
+        // Run pack
+        let outURL = try Pack.pack(path: project.path, output: nil)
+        let content = try String(contentsOf: outURL, encoding: .utf8)
+
+        XCTAssertFalse(content.contains("Fixtures/ignored.txt"), ".mintyignore 'Fixtures' entry must exclude that directory")
+        XCTAssertFalse(content.contains("server.log"), ".mintyignore '*.log' entry must exclude matching files")
+    }
+
+    /// Ensure repeated pack runs for the same project produce identical *content* (deterministic ordering).
+    func testPackProducesDeterministicOutput() throws {
+        let fm = FileManager.default
+        let tmp = try fm.createTemporaryDirectory(prefix: "minty-deterministic")
+        defer { try? fm.removeItem(at: tmp) }
+
+        // copy sample fixture project into the tmp dir
+        let fixture = try Self.fixtureURL(named: "SampleProject")
+        let project = tmp.appendingPathComponent("SampleProject")
+        try fm.copyItem(at: fixture, to: project)
+
+        // add a couple of extra files to Sources to make ordering relevant
+        try "one".write(to: project.appendingPathComponent("Sources/a.txt"), atomically: true, encoding: .utf8)
+        try "two".write(to: project.appendingPathComponent("Sources/b.txt"), atomically: true, encoding: .utf8)
+
+        // Run pack twice (two separate files will be created) and compare contents
+        let out1 = try Pack.pack(path: project.path, output: nil)
+        let out2 = try Pack.pack(path: project.path, output: nil)
+
+        let c1 = try String(contentsOf: out1, encoding: .utf8)
+        let c2 = try String(contentsOf: out2, encoding: .utf8)
+
+        XCTAssertEqual(c1, c2, "Pack output must be deterministic: two runs should produce identical contents")
+    }
 }
 
 fileprivate extension FileManager {
@@ -205,28 +315,5 @@ private extension MintyTests {
         throw NSError(domain: "MintyTests", code: 1, userInfo: [
             NSLocalizedDescriptionKey: "Fixture not found. Tried:\n\(tried)"
         ])
-    }
-
-    func testCLIpackDotCreatesMintyTxtInCwd() throws {
-        let fm = FileManager.default
-        let tmpDir = try fm.createTemporaryDirectory(prefix: "minty-cli-dot")
-        defer { try? fm.removeItem(at: tmpDir) }
-
-        // copy fixture into projectDir and run CLI with cwd set to that project
-        let fixtureURL = try Self.fixtureURL(named: "SampleProject")
-        let projectDir = tmpDir.appendingPathComponent("ProjectRoot")
-        try fm.copyItem(at: fixtureURL, to: projectDir)
-
-        let originalWD = fm.currentDirectoryPath
-        fm.changeCurrentDirectoryPath(projectDir.path)
-        defer { fm.changeCurrentDirectoryPath(originalWD) }
-
-        // Run CLI as if user ran: `swift run minty pack .`
-        _ = try CLI.run(arguments: ["minty", "pack", "."])
-
-        // expected behavior: create minty.txt (or minty-1.txt etc.) in cwd
-        let dirContents = try fm.contentsOfDirectory(atPath: projectDir.path)
-        let mintyFiles = dirContents.filter { $0.hasPrefix("minty") && $0.hasSuffix(".txt") }
-        XCTAssertFalse(mintyFiles.isEmpty, "Expected a minty*.txt file to be created in cwd when passing '.' explicitly")
     }
 }

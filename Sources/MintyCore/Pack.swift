@@ -13,14 +13,55 @@ public enum PackError: Error, CustomStringConvertible {
     }
 }
 
+fileprivate struct IgnoreMatcher {
+    let exact: Set<String>
+    let regexes: [NSRegularExpression]
+
+    init(fromLines lines: [String]) {
+        var exactSet = Set<String>()
+        var regs: [NSRegularExpression] = []
+        for raw in lines {
+            let line = raw.trimmingCharacters(in: .whitespaces)
+            if line.isEmpty { continue }
+            if line.hasPrefix("#") { continue }
+            if line.contains("*") {
+                // convert simple glob to regex: '*' => '.*'
+                let escaped = NSRegularExpression.escapedPattern(for: line)
+                let pattern = "^" + escaped.replacingOccurrences(of: "\\*", with: ".*") + "$"
+                if let re = try? NSRegularExpression(pattern: pattern, options: []) {
+                    regs.append(re)
+                }
+            } else {
+                exactSet.insert(line)
+            }
+        }
+        self.exact = exactSet
+        self.regexes = regs
+    }
+
+    func matches(_ relativePath: String, topLevelName: String) -> Bool {
+        // check exact names: either exact match on the top-level component or the entire rel path
+        if exact.contains(relativePath) || exact.contains(topLevelName) {
+            return true
+        }
+        // check globs
+        for re in regexes {
+            let range = NSRange(relativePath.startIndex..<relativePath.endIndex, in: relativePath)
+            if re.firstMatch(in: relativePath, options: [], range: range) != nil {
+                return true
+            }
+            // also test topLevelName against globs
+            let tRange = NSRange(topLevelName.startIndex..<topLevelName.endIndex, in: topLevelName)
+            if re.firstMatch(in: topLevelName, options: [], range: tRange) != nil {
+                return true
+            }
+        }
+        return false
+    }
+}
+
 public struct Pack {
-    /// Create a concatenated "pack" file for the project at `path`.
-    /// - If `output` is provided it must be a directory path where the file will be written.
-    /// - If `output` is nil the file is written to:
-    ///    - the process current working directory if `path` resolves to the cwd or is "."
-    ///    - otherwise, the parent directory of the project directory (so tests that pass an explicit
-    ///      project path will find the generated file next to the project folder).
-    /// The returned URL is the path of the written file.
+    @discardableResult
     public static func pack(path: String, output: String?) throws -> URL {
         let fm = FileManager.default
 
@@ -35,22 +76,19 @@ public struct Pack {
 
         // Canonicalize CWD
         let cwdURL = URL(fileURLWithPath: fm.currentDirectoryPath).resolvingSymlinksInPath().standardizedFileURL
-
-        // Decide whether the provided path refers to the current directory
         let isCwd = (path == ".") || (resolvedSource.path == cwdURL.path)
 
-        // Determine projectDir (the directory we should walk)
+        // Determine project root directory to walk
         let projectDir: URL = {
             var isDir: ObjCBool = false
             if fm.fileExists(atPath: resolvedSource.path, isDirectory: &isDir) {
                 return isDir.boolValue ? resolvedSource : resolvedSource.deletingLastPathComponent()
             } else {
-                // fallback, shouldn't usually happen because we checked earlier
                 return resolvedSource.deletingLastPathComponent()
             }
         }()
 
-        // Determine where to write the output
+        // Determine write directory and filename base
         let writeDir: URL
         if let out = output, !out.isEmpty {
             writeDir = URL(fileURLWithPath: out, isDirectory: true)
@@ -58,14 +96,11 @@ public struct Pack {
             writeDir = isCwd ? cwdURL : projectDir.deletingLastPathComponent()
         }
 
-        // Filename base
         let projectNameCandidate = resolvedSource.lastPathComponent
         let filenameBase = isCwd ? "minty" : "minty-\(projectNameCandidate)"
 
-        // Ensure write dir exists
         try fm.createDirectory(at: writeDir, withIntermediateDirectories: true)
 
-        // Pick a non-colliding filename
         var candidate = writeDir.appendingPathComponent("\(filenameBase).txt")
         var suffix = 2
         while fm.fileExists(atPath: candidate.path) {
@@ -73,65 +108,83 @@ public struct Pack {
             suffix += 1
         }
 
-        // Prepare enumeration
-        let keys: [URLResourceKey] = [.isDirectoryKey, .isRegularFileKey, .nameKey]
-        let enumerator = fm.enumerator(at: projectDir, includingPropertiesForKeys: keys, options: [.skipsPackageDescendants, .skipsHiddenFiles], errorHandler: { (url, err) -> Bool in
-            // don't stop on errors
+        // Default ignore lines (we always ignore these names)
+        let defaultIgnores = [
+            ".git",
+            ".build",
+            "node_modules",
+            ".DS_Store",
+            ".xcresult"
+        ]
+
+        // Load .mintyignore from project root (if present) and merge with defaults
+        let mintyignoreURL = projectDir.appendingPathComponent(".mintyignore")
+        var ignoreLines = defaultIgnores
+        if fm.fileExists(atPath: mintyignoreURL.path) {
+            if let txt = try? String(contentsOf: mintyignoreURL, encoding: .utf8) {
+                let lines = txt.components(separatedBy: .newlines)
+                ignoreLines.append(contentsOf: lines)
+            }
+        }
+        let matcher = IgnoreMatcher(fromLines: ignoreLines)
+
+        // Enumerate files and build a list of included file URLs
+        var includedFiles: [URL] = []
+        let keys: [URLResourceKey] = [.isDirectoryKey, .isRegularFileKey]
+        let enumerator = fm.enumerator(at: projectDir, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles], errorHandler: { (url, err) -> Bool in
             return true
         })
 
-        var parts: [String] = []
+        while let u = enumerator?.nextObject() as? URL {
+            guard let rv = try? u.resourceValues(forKeys: Set(keys)) else { continue }
+            if rv.isDirectory == true { continue }
 
-        // Skip certain directory/file names entirely
-        let skipDirNames: Set<String> = [".git", ".build", "node_modules"]
-        func shouldSkip(_ url: URL) -> Bool {
-            if url.path.hasSuffix(".xcresult") { return true }
-            if url.lastPathComponent.hasPrefix("minty") && url.path.hasSuffix(".txt") { return true } // avoid recursion
-            if skipDirNames.contains(url.lastPathComponent) { return true }
-            return false
-        }
-
-        while let item = enumerator?.nextObject() as? URL {
-            // If the item or its ancestor matches a skip, skip descendants
-            if shouldSkip(item) {
-                enumerator?.skipDescendants()
+            // compute rel path and top-level name
+            guard var rel = u.path.removingPrefix(projectDir.path + "/") else {
                 continue
             }
+            if rel.hasPrefix("/") { rel.removeFirst() } // safe-guard
+            let components = rel.split(separator: "/")
+            guard components.count > 0 else { continue }
+            let top = String(components[0])
 
-            // Only regular files
-            let rv = try? item.resourceValues(forKeys: Set(keys))
-            if rv?.isDirectory == true { continue }
+            // skip generated pack files inside project (avoid recursion)
+            if u.lastPathComponent.hasPrefix("minty") && u.path.hasSuffix(".txt") { continue }
 
-            // Compute relative path against projectDir
-            var relPath = item.path
-            if relPath.hasPrefix(projectDir.path + "/") {
-                relPath = String(relPath.dropFirst(projectDir.path.count + 1))
-            } else if relPath == projectDir.path {
-                relPath = item.lastPathComponent
+            // Apply ignore matcher
+            if matcher.matches(rel, topLevelName: top) { continue }
+
+            includedFiles.append(u)
+        }
+
+        // Deterministic ordering
+        includedFiles.sort { $0.path < $1.path }
+
+        // Build content
+        var parts: [String] = []
+        for fileURL in includedFiles {
+            var rel = fileURL.path
+            if rel.hasPrefix(projectDir.path + "/") {
+                rel = String(rel.dropFirst(projectDir.path.count + 1))
             }
-
-            // Read file data
             let data: Data
             do {
-                data = try Data(contentsOf: item)
+                data = try Data(contentsOf: fileURL)
             } catch {
-                // if we can't read a file, add a marker but continue
-                parts.append("----- FILE: \(relPath) -----\n")
+                parts.append("----- FILE: \(rel) -----\n")
                 parts.append("(could not read file: \(error))\n\n")
                 continue
             }
 
             if let text = String(data: data, encoding: .utf8) {
-                parts.append("----- FILE: \(relPath) -----\n")
+                parts.append("----- FILE: \(rel) -----\n")
                 parts.append(text)
                 if !text.hasSuffix("\n") { parts.append("\n") }
                 parts.append("\n")
             } else {
-                // Binary file: base64 encode
-                parts.append("----- FILE (binary): \(relPath) -----\n")
+                parts.append("----- FILE (binary): \(rel) -----\n")
                 parts.append("(binary, \(data.count) bytes — base64 below)\n")
                 let b64 = data.base64EncodedString()
-                // chunk base64 for readability
                 let chunk = 76
                 var idx = b64.startIndex
                 while idx < b64.endIndex {
@@ -144,7 +197,6 @@ public struct Pack {
             }
         }
 
-        // Header
         let header = """
         Pack generated for project: \(projectNameCandidate.isEmpty ? "project" : projectNameCandidate)
         Source path: \(path)
@@ -154,7 +206,6 @@ public struct Pack {
 
         let final = header + parts.joined()
 
-        // Write final content
         do {
             try final.write(to: candidate, atomically: true, encoding: .utf8)
         } catch {
@@ -162,5 +213,13 @@ public struct Pack {
         }
 
         return candidate
+    }
+}
+
+// small helper to remove prefix safely
+fileprivate extension String {
+    func removingPrefix(_ prefix: String) -> String? {
+        guard self.hasPrefix(prefix) else { return nil }
+        return String(self.dropFirst(prefix.count))
     }
 }
