@@ -8,46 +8,6 @@ import Darwin
 #endif
 
 final class MintyTests: XCTestCase {
-    /// Ensures repeated packs create files with a `minty` prefix and produce new files on re-run.
-    func testPackCreatesMintyFileAndHandlesCollisions() throws {
-        let fileManager = FileManager.default
-        let temporaryDirectoryURL = try fileManager.createTemporaryDirectory(prefix: "minty-test")
-        defer { try? fileManager.removeItem(at: temporaryDirectoryURL) }
-
-        // Copy fixture project into temp directory so Pack.pack has a realistic project
-        let fixtureURL = try Self.fixtureURL(named: "SampleProject")
-        let projectDirectoryURL = temporaryDirectoryURL.appendingPathComponent("SampleProject")
-        try fileManager.copyItem(at: fixtureURL, to: projectDirectoryURL)
-
-        // Run pack against copied fixture
-        try Pack.pack(path: projectDirectoryURL.path, output: nil)
-
-        var directoryContents = try fileManager.contentsOfDirectory(atPath: temporaryDirectoryURL.path)
-        directoryContents.sort()
-        let firstMintyFiles = directoryContents.filter { $0.hasPrefix("minty") }
-        XCTAssertFalse(firstMintyFiles.isEmpty)
-
-        let beforeSet = Set(firstMintyFiles)
-
-        try Pack.pack(path: projectDirectoryURL.path, output: nil)
-
-        directoryContents = try fileManager.contentsOfDirectory(atPath: temporaryDirectoryURL.path)
-        directoryContents.sort()
-        let secondMintyFiles = directoryContents.filter { $0.hasPrefix("minty") }
-        XCTAssertGreaterThanOrEqual(secondMintyFiles.count, firstMintyFiles.count + 1)
-
-        let afterSet = Set(secondMintyFiles)
-        XCTAssertFalse(afterSet.subtracting(beforeSet).isEmpty)
-
-        for filename in secondMintyFiles.sorted() {
-            let fileURL = temporaryDirectoryURL.appendingPathComponent(filename)
-            let fileAttributes = try fileManager.attributesOfItem(atPath: fileURL.path)
-            if let sizeNumber = fileAttributes[.size] as? NSNumber {
-                XCTAssertGreaterThan(sizeNumber.intValue, 0)
-            }
-        }
-    }
-
     // ---------------------------------------------------------------------
     // CLI behaviour tests (pack default / explicit path and failures).
     // These use the provided Fixtures to make the tests deterministic.
@@ -247,6 +207,36 @@ final class MintyTests: XCTestCase {
         let c2 = try String(contentsOf: out2, encoding: .utf8)
 
         XCTAssertEqual(c1, c2, "Pack output must be deterministic: two runs should produce identical contents")
+    }
+
+    /// Ensures running pack repeatedly *replaces* the same minty file (no -2/-3).
+    func testPackReplacesMintyFileOnRerun() throws {
+        let fileManager = FileManager.default
+        let temporaryDirectoryURL = try fileManager.createTemporaryDirectory(prefix: "minty-replace")
+        defer { try? fileManager.removeItem(at: temporaryDirectoryURL) }
+
+        // Copy fixture project into temp directory
+        let fixtureURL = try Self.fixtureURL(named: "SampleProject")
+        let projectDirectoryURL = temporaryDirectoryURL.appendingPathComponent("SampleProject")
+        try fileManager.copyItem(at: fixtureURL, to: projectDirectoryURL)
+
+        // First run: create pack
+        let firstURL = try Pack.pack(path: projectDirectoryURL.path, output: nil)
+        XCTAssertTrue(fileManager.fileExists(atPath: firstURL.path), "First pack file should exist")
+
+        let firstContents = try Data(contentsOf: firstURL)
+
+        // Small pause to make timestamp/content difference likely (Generated at timestamp is included in content)
+        sleep(1)
+
+        // Second run: should overwrite the *same* file
+        let secondURL = try Pack.pack(path: projectDirectoryURL.path, output: nil)
+        XCTAssertEqual(firstURL.path, secondURL.path, "Expected the same filename to be reused (overwrite)")
+
+        let secondContents = try Data(contentsOf: secondURL)
+
+        // Contents should differ because we include a timestamp in the generated content
+        XCTAssertNotEqual(firstContents, secondContents, "Expected overwritten file to have updated contents (different timestamp)")
     }
 }
 

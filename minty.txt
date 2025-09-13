@@ -1,374 +1,68 @@
 Pack generated for project: Minty
 Source path: .
-Generated at: 2025-09-12T22:05:50Z
------ FILE: Tests/MintyTests/Fixtures/xcodebuild_test_fail.txt -----
-failed: caught error: "Error Domain=MintyTests Code=1 "Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject" UserInfo={NSLocalizedDescription=Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject}"
-failed: caught error: "Error Domain=MintyTests Code=1 "Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject" UserInfo={NSLocalizedDescription=Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject}"
-failed: caught error: "Error Domain=MintyTests Code=1 "Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject" UserInfo={NSLocalizedDescription=Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject}"
-failed
-2025-09-12T13:24:49.629+0200
-2025-09-12T13:24:42.529+0200
-failed: caught error: "Error Domain=MintyTests Code=1 "Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject" UserInfo={NSLocalizedDescription=Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject}"
-failed: caught error: "Error Domain=MintyTests Code=1 "Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject" UserInfo={NSLocalizedDescription=Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject}"
-failed: caught error: "Error Domain=MintyTests Code=1 "Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject" UserInfo={NSLocalizedDescription=Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject}"
-
------ FILE: Tests/MintyTests/Fixtures/expected_project_pack.txt -----
-# Minty Blob (project)
-
-Root: SampleProject
-Files: 2
-
------ FILE: Sources/Greeter.swift
-```swift
-public struct Greeter {
-    public init() {}
-
-    public func greet(name: String) -> String {
-        "Hello, \(name)!"
+Generated at: 2025-09-13T11:45:38Z
+----- FILE: Package.resolved -----
+{
+  "originHash" : "2773807c7f5497b3214914f9c75c0837466a58a5a3cb7a9ea4b0bf852093ec5f",
+  "pins" : [
+    {
+      "identity" : "swift-argument-parser",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-argument-parser.git",
+      "state" : {
+        "revision" : "309a47b2b1d9b5e991f36961c983ecec72275be3",
+        "version" : "1.6.1"
+      }
     }
-}
-```
-
------ FILE: Tests/GreeterTests.swift
-```swift
-import XCTest
-
-final class GreeterTests: XCTestCase {
-    func test_greet() {
-        let greeter = Greeter()
-        XCTAssertEqual(greeter.greet(name: "Minty"), "Hello, Minty!")
-    }
-
-    func test_failure_example() {
-        let greeter = Greeter()
-        // Intentional mismatch to simulate a failing assertion in logs.
-        XCTAssertEqual(greeter.greet(name: "World"), "Hi, World!")
-    }
-}
-```
-
-
------ FILE: Tests/MintyTests/Fixtures/swift_test_fail.txt -----
-[0/1] Planning build
-[1/1] Compiling plugin GenerateManual
-[2/2] Compiling plugin GenerateDoccReference
-Building for debugging...
-[2/9] Copying Fixtures
-[3/9] Write swift-version--58304C5D6DBC2206.txt
-[4/7] Linking minty
-[5/7] Applying minty
-[6/7] Linking MintyPackageTests
-Build complete! (2.60s)
-Test Suite 'All tests' started at 2025-09-12 13:20:00.437.
-Test Suite 'MintyPackageTests.xctest' started at 2025-09-12 13:20:00.445.
-Test Suite 'MintyTests' started at 2025-09-12 13:20:00.445.
-Test Case '-[MintyTests.MintyTests testCLIfailuresLatestDiscoversLog]' started.
-Test Case '-[MintyTests.MintyTests testCLIfailuresLatestDiscoversLog]' passed (0.004 seconds).
-Test Case '-[MintyTests.MintyTests testCLIfailuresLogPathProducesFailuresReport]' started.
-Test Case '-[MintyTests.MintyTests testCLIfailuresLogPathProducesFailuresReport]' passed (0.001 seconds).
-Test Case '-[MintyTests.MintyTests testCLIpackDefaultCreatesMintyTxtInCwd]' started.
-/Users/nunez/Code/Minty/Tests/MintyTests/MintyTests.swift:173: error: -[MintyTests.MintyTests testCLIpackDefaultCreatesMintyTxtInCwd] : failed: caught error: "Error Domain=MintyTests Code=1 "Fixture not found: /Users/nunez/Code/Minty/MintyTests/Fixtures/SampleProject" UserInfo={NSLocalizedDescription=Fixture not found: /Users/nunez/Code/Minty/MintyTests/Fixtures/SampleProject}"
-Test Case '-[MintyTests.MintyTests testCLIpackDefaultCreatesMintyTxtInCwd]' failed (0.029 seconds).
-Test Case '-[MintyTests.MintyTests testCLIpackExplicitPathCreatesMintyBasename]' started.
-/Users/nunez/Code/Minty/Tests/MintyTests/MintyTests.swift:173: error: -[MintyTests.MintyTests testCLIpackExplicitPathCreatesMintyBasename] : failed: caught error: "Error Domain=MintyTests Code=1 "Fixture not found: /Users/nunez/Code/Minty/MintyTests/Fixtures/SampleProject" UserInfo={NSLocalizedDescription=Fixture not found: /Users/nunez/Code/Minty/MintyTests/Fixtures/SampleProject}"
-Test Case '-[MintyTests.MintyTests testCLIpackExplicitPathCreatesMintyBasename]' failed (0.001 seconds).
-Test Case '-[MintyTests.MintyTests testPackCreatesMintyFileAndHandlesCollisions]' started.
-/Users/nunez/Code/Minty/Tests/MintyTests/MintyTests.swift:173: error: -[MintyTests.MintyTests testPackCreatesMintyFileAndHandlesCollisions] : failed: caught error: "Error Domain=MintyTests Code=1 "Fixture not found: /Users/nunez/Code/Minty/MintyTests/Fixtures/SampleProject" UserInfo={NSLocalizedDescription=Fixture not found: /Users/nunez/Code/Minty/MintyTests/Fixtures/SampleProject}"
-Test Case '-[MintyTests.MintyTests testPackCreatesMintyFileAndHandlesCollisions]' failed (0.001 seconds).
-Test Suite 'MintyTests' failed at 2025-09-12 13:20:00.481.
-	 Executed 5 tests, with 3 failures (3 unexpected) in 0.037 (0.037) seconds
-Test Suite 'MintyPackageTests.xctest' failed at 2025-09-12 13:20:00.481.
-	 Executed 5 tests, with 3 failures (3 unexpected) in 0.037 (0.037) seconds
-Test Suite 'All tests' failed at 2025-09-12 13:20:00.481.
-	 Executed 5 tests, with 3 failures (3 unexpected) in 0.037 (0.045) seconds
-􀟈  Test run started.
-􀄵  Testing Library Version: 124.4
-􀄵  Target Platform: arm64e-apple-macos14.0
-􁁛  Test run with 0 tests passed after 0.001 seconds.
-
------ FILE: Tests/MintyTests/Fixtures/SampleProject/Sources/Greeter.swift -----
-public struct Greeter {
-    public init() {}
-
-    public func greet(name: String) -> String {
-        "Hello, \(name)!"
-    }
+  ],
+  "version" : 3
 }
 
------ FILE: Tests/MintyTests/Fixtures/expected_failures_swift_test.txt -----
-# Minty Blob (failures)
+----- FILE: Package.swift -----
+// swift-tools-version:6.1
+import PackageDescription
 
-Log: SwiftTestFail.log
-Root: SampleProject
+let package = Package(
+    name: "Minty",
+    platforms: [.macOS(.v12)],
+    products: [
+        // executable product called `minty`
+        .executable(name: "minty", targets: ["Minty"]),
 
-===== Failures (selected lines) =====
-/tmp/SampleProject/Tests/GreeterTests.swift:10: error: -[SampleProjectTests.GreeterTests test_failure_example] : XCTAssertEqual failed: ("Hello, World!") is not equal to ("Hi, World!") -
-/tmp/SampleProject/Sources/Greeter.swift:3: note: -[SampleProjectTests.GreeterTests test_failure_example] : Note line.
+        // library product for the core code
+        .library(name: "MintyCore", targets: ["MintyCore"]),
+    ],
+    dependencies: [
+        // optional; keep if you use ArgumentParser later
+        .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.2.0"),
+    ],
+    targets: [
+        // core library: PackService, FailuresService, CLI.run
+        .target(
+            name: "MintyCore",
+            path: "Sources/MintyCore"
+        ),
 
-===== Files =====
------ FILE: Sources/Greeter.swift
-```swift
-public struct Greeter {
-    public init() {}
+        // thin executable: only main.swift, depends on MintyCore
+        .executableTarget(
+            name: "Minty",
+            dependencies: [
+                "MintyCore",
+            ],
+            path: "Sources/Minty"
+        ),
 
-    public func greet(name: String) -> String {
-        "Hello, \(name)!"
-    }
-}
-```
-
------ FILE: Tests/GreeterTests.swift
-```swift
-import XCTest
-
-final class GreeterTests: XCTestCase {
-    func test_greet() {
-        let greeter = Greeter()
-        XCTAssertEqual(greeter.greet(name: "Minty"), "Hello, Minty!")
-    }
-
-    func test_failure_example() {
-        let greeter = Greeter()
-        // Intentional mismatch to simulate a failing assertion in logs.
-        XCTAssertEqual(greeter.greet(name: "World"), "Hi, World!")
-    }
-}
-```
-
-
------ FILE: Tests/MintyTests/MintyTests.swift -----
-import XCTest
-@testable import MintyCore
-
-#if os(Linux)
-import Glibc
-#else
-import Darwin
-#endif
-
-final class MintyTests: XCTestCase {
-    /// Ensures repeated packs create files with a `minty` prefix and produce new files on re-run.
-    func testPackCreatesMintyFileAndHandlesCollisions() throws {
-        let fileManager = FileManager.default
-        let temporaryDirectoryURL = try fileManager.createTemporaryDirectory(prefix: "minty-test")
-        defer { try? fileManager.removeItem(at: temporaryDirectoryURL) }
-
-        // Copy fixture project into temp directory so Pack.pack has a realistic project
-        let fixtureURL = try Self.fixtureURL(named: "SampleProject")
-        let projectDirectoryURL = temporaryDirectoryURL.appendingPathComponent("SampleProject")
-        try fileManager.copyItem(at: fixtureURL, to: projectDirectoryURL)
-
-        // Run pack against copied fixture
-        try Pack.pack(path: projectDirectoryURL.path, output: nil)
-
-        var directoryContents = try fileManager.contentsOfDirectory(atPath: temporaryDirectoryURL.path)
-        directoryContents.sort()
-        let firstMintyFiles = directoryContents.filter { $0.hasPrefix("minty") }
-        XCTAssertFalse(firstMintyFiles.isEmpty)
-
-        let beforeSet = Set(firstMintyFiles)
-
-        try Pack.pack(path: projectDirectoryURL.path, output: nil)
-
-        directoryContents = try fileManager.contentsOfDirectory(atPath: temporaryDirectoryURL.path)
-        directoryContents.sort()
-        let secondMintyFiles = directoryContents.filter { $0.hasPrefix("minty") }
-        XCTAssertGreaterThanOrEqual(secondMintyFiles.count, firstMintyFiles.count + 1)
-
-        let afterSet = Set(secondMintyFiles)
-        XCTAssertFalse(afterSet.subtracting(beforeSet).isEmpty)
-
-        for filename in secondMintyFiles.sorted() {
-            let fileURL = temporaryDirectoryURL.appendingPathComponent(filename)
-            let fileAttributes = try fileManager.attributesOfItem(atPath: fileURL.path)
-            if let sizeNumber = fileAttributes[.size] as? NSNumber {
-                XCTAssertGreaterThan(sizeNumber.intValue, 0)
-            }
-        }
-    }
-
-    // ---------------------------------------------------------------------
-    // CLI behaviour tests (pack default / explicit path and failures).
-    // These use the provided Fixtures to make the tests deterministic.
-    // ---------------------------------------------------------------------
-
-    func testCLIpackDefaultCreatesMintyTxtInCwd() throws {
-        let fm = FileManager.default
-        let tmpDir = try fm.createTemporaryDirectory(prefix: "minty-cli-default")
-        defer { try? fm.removeItem(at: tmpDir) }
-
-        // copy fixture into projectDir and run CLI with cwd set to that project
-        let fixtureURL = try Self.fixtureURL(named: "SampleProject")
-        let projectDir = tmpDir.appendingPathComponent("ProjectRoot")
-        try fm.copyItem(at: fixtureURL, to: projectDir)
-
-        let originalWD = fm.currentDirectoryPath
-        fm.changeCurrentDirectoryPath(projectDir.path)
-        defer { fm.changeCurrentDirectoryPath(originalWD) }
-
-        // Run CLI as if user ran: `swift run minty pack`
-        _ = try CLI.run(arguments: ["minty", "pack"])
-
-        // expected behavior: create minty.txt (or minty-1.txt etc.)
-        let dirContents = try fm.contentsOfDirectory(atPath: projectDir.path)
-        let mintyFiles = dirContents.filter { $0.hasPrefix("minty") && $0.hasSuffix(".txt") }
-        XCTAssertFalse(mintyFiles.isEmpty, "Expected a minty*.txt file to be created in cwd")
-    }
-
-    func testCLIpackExplicitPathCreatesMintyBasename() throws {
-        let fm = FileManager.default
-        let tmpDir = try fm.createTemporaryDirectory(prefix: "minty-cli-explicit")
-        defer { try? fm.removeItem(at: tmpDir) }
-
-        // copy fixture into MyApp
-        let fixtureURL = try Self.fixtureURL(named: "SampleProject")
-        let projectDir = tmpDir.appendingPathComponent("MyApp")
-        try fm.copyItem(at: fixtureURL, to: projectDir)
-
-        let originalWD = fm.currentDirectoryPath
-        fm.changeCurrentDirectoryPath(tmpDir.path)
-        defer { fm.changeCurrentDirectoryPath(originalWD) }
-
-        // Run CLI as if user ran: `swift run minty pack <path>`
-        _ = try CLI.run(arguments: ["minty", "pack", projectDir.path])
-
-        // intended behavior: minty-MyApp.txt (or with suffixes on collision)
-        let dirContents = try fm.contentsOfDirectory(atPath: tmpDir.path)
-        let expectedPrefix = "minty-MyApp"
-        let found = dirContents.first { $0.hasPrefix(expectedPrefix) && $0.hasSuffix(".txt") }
-        XCTAssertNotNil(found, "Expected a file named starting with \(expectedPrefix).txt to be created")
-    }
-
-    func testCLIfailuresLogPathProducesFailuresReport() throws {
-        let fm = FileManager.default
-        let tmpDir = try fm.createTemporaryDirectory(prefix: "minty-failures-test")
-        defer { try? fm.removeItem(at: tmpDir) }
-
-        let logFile = tmpDir.appendingPathComponent("SwiftTestFail.log")
-        let contents = """
-        TestCase '-[ExampleTests testThatDoesThing]' started.
-        error: XCTAssertTrue failed - expected true
-        Test Case '-[ExampleTests testThatDoesThing]' failed.
-        """
-        try contents.write(to: logFile, atomically: true, encoding: .utf8)
-
-        let originalWD = fm.currentDirectoryPath
-        fm.changeCurrentDirectoryPath(tmpDir.path)
-        defer { fm.changeCurrentDirectoryPath(originalWD) }
-
-        // Run CLI: failures -l <log>
-        let out = try CLI.run(arguments: ["minty", "failures", "-l", logFile.path])
-        XCTAssertTrue(out.lowercased().contains("failures from") || out.lowercased().contains("wrote failures report"))
-    }
-
-    func testCLIfailuresLatestDiscoversLog() throws {
-        let fm = FileManager.default
-        let tmpDir = try fm.createTemporaryDirectory(prefix: "minty-failures-latest")
-        defer { try? fm.removeItem(at: tmpDir) }
-
-        let logFile = tmpDir.appendingPathComponent("RecentRun.log")
-        try "error: something failed\n".write(to: logFile, atomically: true, encoding: .utf8)
-
-        let originalWD = fm.currentDirectoryPath
-        fm.changeCurrentDirectoryPath(tmpDir.path)
-        defer { fm.changeCurrentDirectoryPath(originalWD) }
-
-        // Run CLI: failures --latest
-        let out = try CLI.run(arguments: ["minty", "failures", "--latest"])
-        XCTAssertTrue(out.lowercased().contains("failures from") || out.lowercased().contains("wrote failures report"))
-    }
-}
-
-fileprivate extension FileManager {
-    /// Create and return a unique temporary directory for a test.
-    func createTemporaryDirectory(prefix: String = "tmp") throws -> URL {
-        let url = temporaryDirectory.appendingPathComponent("\(prefix)-\(UUID().uuidString)")
-        try createDirectory(at: url, withIntermediateDirectories: true)
-        return url
-    }
-
-    /// Create a minimal project structure that `PackService` will accept.
-    /// (kept for compatibility; tests now prefer using Fixtures)
-    func createMinimalProject(at url: URL) throws {
-        try createDirectory(at: url, withIntermediateDirectories: true)
-        // Create a couple of small files so pack file sizes > 0 in collision test.
-        let f1 = url.appendingPathComponent("README.md")
-        try "# Minimal\n".write(to: f1, atomically: true, encoding: .utf8)
-        let f2 = url.appendingPathComponent("Package.swift")
-        try "// placeholder\n".write(to: f2, atomically: true, encoding: .utf8)
-    }
-}
-
-private extension MintyTests {
-    /// Find a fixture by name. Try several likely locations (source layout,
-    /// current working directory, and an optional env override).
-    static func fixtureURL(named name: String) throws -> URL {
-        let fm = FileManager.default
-        let currentFile = URL(fileURLWithPath: #file) // path of this test source at compile-time
-        let testsDir = currentFile.deletingLastPathComponent() // e.g. .../Tests/MintyTests
-        let repoCwd = URL(fileURLWithPath: fm.currentDirectoryPath) // useful when running swift test
-
-        // Allow override via env var for CI or local runs
-        if let override = ProcessInfo.processInfo.environment["MINTY_FIXTURES_DIR"], !override.isEmpty {
-            let overrideURL = URL(fileURLWithPath: override).appendingPathComponent(name)
-            if fm.fileExists(atPath: overrideURL.path) { return overrideURL }
-        }
-
-        // Candidate fixture directories to try (in order)
-        let candidates: [URL] = [
-            // relative to this test source file: Tests/MintyTests/Fixtures/<name>
-            testsDir.appendingPathComponent("Fixtures").appendingPathComponent(name),
-
-            // maybe #file resolved to .../MintyTests/MintyTests.swift (missing Tests/) — try parent + Fixtures
-            testsDir.deletingLastPathComponent().appendingPathComponent("Fixtures").appendingPathComponent(name),
-
-            // repo cwd + Tests/MintyTests/Fixtures/<name>
-            repoCwd.appendingPathComponent("Tests").appendingPathComponent("MintyTests").appendingPathComponent("Fixtures").appendingPathComponent(name),
-
-            // repo cwd + MintyTests/Fixtures/<name> (some SwiftPM layouts)
-            repoCwd.appendingPathComponent("MintyTests").appendingPathComponent("Fixtures").appendingPathComponent(name),
-
-            // repo cwd + Tests/Fixtures/<name> (general)
-            repoCwd.appendingPathComponent("Tests").appendingPathComponent("Fixtures").appendingPathComponent(name)
-        ]
-
-        // Return the first existing candidate
-        for candidate in candidates {
-            if fm.fileExists(atPath: candidate.path) {
-                return candidate
-            }
-        }
-
-        // None found: include helpful diagnostic in the thrown error
-        let tried = candidates.map { $0.path }.joined(separator: "\n")
-        throw NSError(domain: "MintyTests", code: 1, userInfo: [
-            NSLocalizedDescriptionKey: "Fixture not found. Tried:\n\(tried)"
-        ])
-    }
-
-    func testCLIpackDotCreatesMintyTxtInCwd() throws {
-        let fm = FileManager.default
-        let tmpDir = try fm.createTemporaryDirectory(prefix: "minty-cli-dot")
-        defer { try? fm.removeItem(at: tmpDir) }
-
-        // copy fixture into projectDir and run CLI with cwd set to that project
-        let fixtureURL = try Self.fixtureURL(named: "SampleProject")
-        let projectDir = tmpDir.appendingPathComponent("ProjectRoot")
-        try fm.copyItem(at: fixtureURL, to: projectDir)
-
-        let originalWD = fm.currentDirectoryPath
-        fm.changeCurrentDirectoryPath(projectDir.path)
-        defer { fm.changeCurrentDirectoryPath(originalWD) }
-
-        // Run CLI as if user ran: `swift run minty pack .`
-        _ = try CLI.run(arguments: ["minty", "pack", "."])
-
-        // expected behavior: create minty.txt (or minty-1.txt etc.) in cwd
-        let dirContents = try fm.contentsOfDirectory(atPath: projectDir.path)
-        let mintyFiles = dirContents.filter { $0.hasPrefix("minty") && $0.hasSuffix(".txt") }
-        XCTAssertFalse(mintyFiles.isEmpty, "Expected a minty*.txt file to be created in cwd when passing '.' explicitly")
-    }
-}
+        // tests for the core
+        .testTarget(
+            name: "MintyTests",
+            dependencies: ["MintyCore"],
+            path: "Tests/MintyTests",
+            resources: [
+                .copy("Fixtures")
+            ]
+        ),
+    ]
+)
 
 ----- FILE: README.md -----
 # Minty
@@ -489,23 +183,6 @@ Failures from latest discovered:
 ```bash
 swift run minty failures --latest
 ```
-
------ FILE: Package.resolved -----
-{
-  "originHash" : "2773807c7f5497b3214914f9c75c0837466a58a5a3cb7a9ea4b0bf852093ec5f",
-  "pins" : [
-    {
-      "identity" : "swift-argument-parser",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/apple/swift-argument-parser.git",
-      "state" : {
-        "revision" : "309a47b2b1d9b5e991f36961c983ecec72275be3",
-        "version" : "1.6.1"
-      }
-    }
-  ],
-  "version" : 3
-}
 
 ----- FILE: Scripts/extract_xcresult.sh -----
 #!/usr/bin/env bash
@@ -640,254 +317,17 @@ done < "$IDS_OUT"
 echoinfo "Done. Primary artifact: $TXT_OUT"
 echoinfo "Full JSON: ${JSON_OUT}"
 
------ FILE: Package.swift -----
-// swift-tools-version:6.1
-import PackageDescription
-
-let package = Package(
-    name: "Minty",
-    platforms: [.macOS(.v12)],
-    products: [
-        // executable product called `minty`
-        .executable(name: "minty", targets: ["Minty"]),
-
-        // library product for the core code
-        .library(name: "MintyCore", targets: ["MintyCore"]),
-    ],
-    dependencies: [
-        // optional; keep if you use ArgumentParser later
-        .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.2.0"),
-    ],
-    targets: [
-        // core library: PackService, FailuresService, CLI.run
-        .target(
-            name: "MintyCore",
-            path: "Sources/MintyCore"
-        ),
-
-        // thin executable: only main.swift, depends on MintyCore
-        .executableTarget(
-            name: "Minty",
-            dependencies: [
-                "MintyCore",
-            ],
-            path: "Sources/Minty"
-        ),
-
-        // tests for the core
-        .testTarget(
-            name: "MintyTests",
-            dependencies: ["MintyCore"],
-            path: "Tests/MintyTests",
-            resources: [
-                .copy("Fixtures")
-            ]
-        ),
-    ]
-)
-
------ FILE: Sources/MintyCore/Failures.swift -----
-// Sources/MintyCore/FailuresService.swift
+----- FILE: Sources/Minty/main.swift -----
+// Sources/Minty/main.swift
 import Foundation
+import MintyCore
 
-enum FailuresError: Error {
-    case notFound(String)
-}
-
-struct Failures {
-    static func parseLog(at path: String) throws {
-        let fm = FileManager.default
-        guard fm.fileExists(atPath: path) else { throw FailuresError.notFound(path) }
-
-        // placeholder: read file and extract lines that look like test failures
-        let content = try String(contentsOfFile: path)
-        let failures = content
-            .split(separator: "\n")
-            .filter { $0.lowercased().contains("error") || $0.lowercased().contains("failed") }
-            .joined(separator: "\n")
-
-        let outName = "minty-failures-\(URL(fileURLWithPath: path).lastPathComponent)"
-        FileHandle.standardOutput.write(Data(("Failures from: \(path)\n\n" + failures).utf8))
-        print("\n(placeholder) wrote failures report: \(outName)")
-    }
-
-    static func parseLatest() throws {
-        // placeholder: simple heuristic - find newest .log or .xcresult in cwd
-        let fm = FileManager.default
-        let cwd = fm.currentDirectoryPath
-        let items = try fm.contentsOfDirectory(atPath: cwd)
-        let candidates = items.filter { $0.hasSuffix(".log") || $0.hasSuffix(".xcresult") }
-        guard let latest = candidates.sorted().last else { throw FailuresError.notFound("No logs or .xcresult found in \(cwd)") }
-        try parseLog(at: latest)
-    }
-}
-
------ FILE: Sources/MintyCore/Pack.swift -----
-// Sources/MintyCore/Pack.swift
-import Foundation
-
-public enum PackError: Error, CustomStringConvertible {
-    case cannotWrite(String)
-    case sourceNotFound(String)
-
-    public var description: String {
-        switch self {
-        case .cannotWrite(let s): return "Cannot write: \(s)"
-        case .sourceNotFound(let s): return "Source not found: \(s)"
-        }
-    }
-}
-
-public struct Pack {
-    /// Create a concatenated "pack" file for the project at `path`.
-    /// - If `output` is provided it must be a directory path where the file will be written.
-    /// - If `output` is nil the file is written to:
-    ///    - the process current working directory if `path` resolves to the cwd or is "."
-    ///    - otherwise, the parent directory of the project directory (so tests that pass an explicit
-    ///      project path will find the generated file next to the project folder).
-    /// The returned URL is the path of the written file.
-    public static func pack(path: String, output: String?) throws -> URL {
-        let fm = FileManager.default
-
-        // Resolve input path into an absolute, standardized URL
-        let sourceURL = URL(fileURLWithPath: path)
-        let resolvedSource = sourceURL.resolvingSymlinksInPath().standardizedFileURL
-
-        // If the caller passed a non-dot path and it doesn't exist, fail early
-        if path != "." && !fm.fileExists(atPath: resolvedSource.path) {
-            throw PackError.sourceNotFound(resolvedSource.path)
-        }
-
-        // Canonicalize CWD
-        let cwdURL = URL(fileURLWithPath: fm.currentDirectoryPath).resolvingSymlinksInPath().standardizedFileURL
-
-        // Decide whether the provided path refers to the current directory
-        let isCwd = (path == ".") || (resolvedSource.path == cwdURL.path)
-
-        // Determine projectDir (the directory we should walk)
-        let projectDir: URL = {
-            var isDir: ObjCBool = false
-            if fm.fileExists(atPath: resolvedSource.path, isDirectory: &isDir) {
-                return isDir.boolValue ? resolvedSource : resolvedSource.deletingLastPathComponent()
-            } else {
-                // fallback, shouldn't usually happen because we checked earlier
-                return resolvedSource.deletingLastPathComponent()
-            }
-        }()
-
-        // Determine where to write the output
-        let writeDir: URL
-        if let out = output, !out.isEmpty {
-            writeDir = URL(fileURLWithPath: out, isDirectory: true)
-        } else {
-            writeDir = isCwd ? cwdURL : projectDir.deletingLastPathComponent()
-        }
-
-        // Filename base
-        let projectNameCandidate = resolvedSource.lastPathComponent
-        let filenameBase = isCwd ? "minty" : "minty-\(projectNameCandidate)"
-
-        // Ensure write dir exists
-        try fm.createDirectory(at: writeDir, withIntermediateDirectories: true)
-
-        // Pick a non-colliding filename
-        var candidate = writeDir.appendingPathComponent("\(filenameBase).txt")
-        var suffix = 2
-        while fm.fileExists(atPath: candidate.path) {
-            candidate = writeDir.appendingPathComponent("\(filenameBase)-\(suffix).txt")
-            suffix += 1
-        }
-
-        // Prepare enumeration
-        let keys: [URLResourceKey] = [.isDirectoryKey, .isRegularFileKey, .nameKey]
-        let enumerator = fm.enumerator(at: projectDir, includingPropertiesForKeys: keys, options: [.skipsPackageDescendants, .skipsHiddenFiles], errorHandler: { (url, err) -> Bool in
-            // don't stop on errors
-            return true
-        })
-
-        var parts: [String] = []
-
-        // Skip certain directory/file names entirely
-        let skipDirNames: Set<String> = [".git", ".build", "node_modules"]
-        func shouldSkip(_ url: URL) -> Bool {
-            if url.path.hasSuffix(".xcresult") { return true }
-            if url.lastPathComponent.hasPrefix("minty") && url.path.hasSuffix(".txt") { return true } // avoid recursion
-            if skipDirNames.contains(url.lastPathComponent) { return true }
-            return false
-        }
-
-        while let item = enumerator?.nextObject() as? URL {
-            // If the item or its ancestor matches a skip, skip descendants
-            if shouldSkip(item) {
-                enumerator?.skipDescendants()
-                continue
-            }
-
-            // Only regular files
-            let rv = try? item.resourceValues(forKeys: Set(keys))
-            if rv?.isDirectory == true { continue }
-
-            // Compute relative path against projectDir
-            var relPath = item.path
-            if relPath.hasPrefix(projectDir.path + "/") {
-                relPath = String(relPath.dropFirst(projectDir.path.count + 1))
-            } else if relPath == projectDir.path {
-                relPath = item.lastPathComponent
-            }
-
-            // Read file data
-            let data: Data
-            do {
-                data = try Data(contentsOf: item)
-            } catch {
-                // if we can't read a file, add a marker but continue
-                parts.append("----- FILE: \(relPath) -----\n")
-                parts.append("(could not read file: \(error))\n\n")
-                continue
-            }
-
-            if let text = String(data: data, encoding: .utf8) {
-                parts.append("----- FILE: \(relPath) -----\n")
-                parts.append(text)
-                if !text.hasSuffix("\n") { parts.append("\n") }
-                parts.append("\n")
-            } else {
-                // Binary file: base64 encode
-                parts.append("----- FILE (binary): \(relPath) -----\n")
-                parts.append("(binary, \(data.count) bytes — base64 below)\n")
-                let b64 = data.base64EncodedString()
-                // chunk base64 for readability
-                let chunk = 76
-                var idx = b64.startIndex
-                while idx < b64.endIndex {
-                    let end = b64.index(idx, offsetBy: chunk, limitedBy: b64.endIndex) ?? b64.endIndex
-                    parts.append(String(b64[idx..<end]))
-                    parts.append("\n")
-                    idx = end
-                }
-                parts.append("\n")
-            }
-        }
-
-        // Header
-        let header = """
-        Pack generated for project: \(projectNameCandidate.isEmpty ? "project" : projectNameCandidate)
-        Source path: \(path)
-        Generated at: \(ISO8601DateFormatter().string(from: Date()))
-        
-        """
-
-        let final = header + parts.joined()
-
-        // Write final content
-        do {
-            try final.write(to: candidate, atomically: true, encoding: .utf8)
-        } catch {
-            throw PackError.cannotWrite("Failed to write pack to \(candidate.path): \(error)")
-        }
-
-        return candidate
-    }
+do {
+    let out = try CLI.run(arguments: CommandLine.arguments)
+    print(out, terminator: "")
+} catch {
+    fputs("error: \(error)\n", stderr)
+    exit(1)
 }
 
 ----- FILE: Sources/MintyCore/CLI.swift -----
@@ -1044,16 +484,728 @@ public enum CLI {
     }
 }
 
------ FILE: Sources/Minty/main.swift -----
-// Sources/Minty/main.swift
+----- FILE: Sources/MintyCore/Failures.swift -----
+// Sources/MintyCore/FailuresService.swift
 import Foundation
-import MintyCore
 
-do {
-    let out = try CLI.run(arguments: CommandLine.arguments)
-    print(out, terminator: "")
-} catch {
-    fputs("error: \(error)\n", stderr)
-    exit(1)
+enum FailuresError: Error {
+    case notFound(String)
+}
+
+struct Failures {
+    static func parseLog(at path: String) throws {
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: path) else { throw FailuresError.notFound(path) }
+
+        // placeholder: read file and extract lines that look like test failures
+        let content = try String(contentsOfFile: path)
+        let failures = content
+            .split(separator: "\n")
+            .filter { $0.lowercased().contains("error") || $0.lowercased().contains("failed") }
+            .joined(separator: "\n")
+
+        let outName = "minty-failures-\(URL(fileURLWithPath: path).lastPathComponent)"
+        FileHandle.standardOutput.write(Data(("Failures from: \(path)\n\n" + failures).utf8))
+        print("\n(placeholder) wrote failures report: \(outName)")
+    }
+
+    static func parseLatest() throws {
+        // placeholder: simple heuristic - find newest .log or .xcresult in cwd
+        let fm = FileManager.default
+        let cwd = fm.currentDirectoryPath
+        let items = try fm.contentsOfDirectory(atPath: cwd)
+        let candidates = items.filter { $0.hasSuffix(".log") || $0.hasSuffix(".xcresult") }
+        guard let latest = candidates.sorted().last else { throw FailuresError.notFound("No logs or .xcresult found in \(cwd)") }
+        try parseLog(at: latest)
+    }
+}
+
+----- FILE: Sources/MintyCore/Pack.swift -----
+// Sources/MintyCore/Pack.swift
+import Foundation
+
+public enum PackError: Error, CustomStringConvertible {
+    case cannotWrite(String)
+    case sourceNotFound(String)
+
+    public var description: String {
+        switch self {
+        case .cannotWrite(let s): return "Cannot write: \(s)"
+        case .sourceNotFound(let s): return "Source not found: \(s)"
+        }
+    }
+}
+
+fileprivate struct IgnoreMatcher {
+    let exact: Set<String>
+    let regexes: [NSRegularExpression]
+
+    init(fromLines lines: [String]) {
+        var exactSet = Set<String>()
+        var regs: [NSRegularExpression] = []
+        for raw in lines {
+            let line = raw.trimmingCharacters(in: .whitespaces)
+            if line.isEmpty { continue }
+            if line.hasPrefix("#") { continue }
+            if line.contains("*") {
+                // convert simple glob to regex: '*' => '.*'
+                let escaped = NSRegularExpression.escapedPattern(for: line)
+                let pattern = "^" + escaped.replacingOccurrences(of: "\\*", with: ".*") + "$"
+                if let re = try? NSRegularExpression(pattern: pattern, options: []) {
+                    regs.append(re)
+                }
+            } else {
+                exactSet.insert(line)
+            }
+        }
+        self.exact = exactSet
+        self.regexes = regs
+    }
+
+    func matches(_ relativePath: String, topLevelName: String) -> Bool {
+        // check exact names: either exact match on the top-level component or the entire rel path
+        if exact.contains(relativePath) || exact.contains(topLevelName) {
+            return true
+        }
+        // check globs
+        for re in regexes {
+            let range = NSRange(relativePath.startIndex..<relativePath.endIndex, in: relativePath)
+            if re.firstMatch(in: relativePath, options: [], range: range) != nil {
+                return true
+            }
+            // also test topLevelName against globs
+            let tRange = NSRange(topLevelName.startIndex..<topLevelName.endIndex, in: topLevelName)
+            if re.firstMatch(in: topLevelName, options: [], range: tRange) != nil {
+                return true
+            }
+        }
+        return false
+    }
+}
+
+public struct Pack {
+    @discardableResult
+    public static func pack(path: String, output: String?) throws -> URL {
+        let fm = FileManager.default
+
+        // Resolve input path into an absolute, standardized URL
+        let sourceURL = URL(fileURLWithPath: path)
+        let resolvedSource = sourceURL.resolvingSymlinksInPath().standardizedFileURL
+
+        // If the caller passed a non-dot path and it doesn't exist, fail early
+        if path != "." && !fm.fileExists(atPath: resolvedSource.path) {
+            throw PackError.sourceNotFound(resolvedSource.path)
+        }
+
+        // Canonicalize CWD
+        let cwdURL = URL(fileURLWithPath: fm.currentDirectoryPath).resolvingSymlinksInPath().standardizedFileURL
+        let isCwd = (path == ".") || (resolvedSource.path == cwdURL.path)
+
+        // Determine projectDir (the directory we should walk)
+        let projectDir: URL = {
+            var isDir: ObjCBool = false
+            if fm.fileExists(atPath: resolvedSource.path, isDirectory: &isDir) {
+                return isDir.boolValue ? resolvedSource : resolvedSource.deletingLastPathComponent()
+            } else {
+                return resolvedSource.deletingLastPathComponent()
+            }
+        }()
+
+        // Determine where to write the output
+        let writeDir: URL
+        if let out = output, !out.isEmpty {
+            writeDir = URL(fileURLWithPath: out, isDirectory: true)
+        } else {
+            writeDir = isCwd ? cwdURL : projectDir.deletingLastPathComponent()
+        }
+
+        // Filename base
+        let projectNameCandidate = resolvedSource.lastPathComponent
+        let filenameBase = isCwd ? "minty" : "minty-\(projectNameCandidate)"
+
+        // Ensure write dir exists
+        try fm.createDirectory(at: writeDir, withIntermediateDirectories: true)
+
+        // **Overwrite behavior**: write to the base filename, replacing any previous file.
+        let candidate = writeDir.appendingPathComponent("\(filenameBase).txt")
+
+        // (The rest of your enumeration / collecting / ignore / deterministic sorting code stays exactly as before.)
+        // Default ignore lines (we always ignore these names)
+        let defaultIgnores = [
+            ".git",
+            ".build",
+            "node_modules",
+            ".DS_Store",
+            ".xcresult"
+        ]
+
+        // Load .mintyignore from project root (if present) and merge with defaults
+        let mintyignoreURL = projectDir.appendingPathComponent(".mintyignore")
+        var ignoreLines = defaultIgnores
+        if fm.fileExists(atPath: mintyignoreURL.path) {
+            if let txt = try? String(contentsOf: mintyignoreURL, encoding: .utf8) {
+                let lines = txt.components(separatedBy: .newlines)
+                ignoreLines.append(contentsOf: lines)
+            }
+        }
+        let matcher = IgnoreMatcher(fromLines: ignoreLines)
+
+        // Enumerate files and build a list of included file URLs
+        var includedFiles: [URL] = []
+        let keys: [URLResourceKey] = [.isDirectoryKey, .isRegularFileKey]
+        let enumerator = fm.enumerator(at: projectDir, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles], errorHandler: { (url, err) -> Bool in
+            return true
+        })
+
+        while let u = enumerator?.nextObject() as? URL {
+            guard let rv = try? u.resourceValues(forKeys: Set(keys)) else { continue }
+            if rv.isDirectory == true { continue }
+
+            // compute rel path and top-level name
+            guard var rel = u.path.removingPrefix(projectDir.path + "/") else {
+                continue
+            }
+            if rel.hasPrefix("/") { rel.removeFirst() } // safe-guard
+            let components = rel.split(separator: "/")
+            guard components.count > 0 else { continue }
+            let top = String(components[0])
+
+            // skip generated pack files inside project (avoid recursion)
+            if u.lastPathComponent.hasPrefix("minty") && u.path.hasSuffix(".txt") { continue }
+
+            // Apply ignore matcher
+            if matcher.matches(rel, topLevelName: top) { continue }
+
+            includedFiles.append(u)
+        }
+
+        // Deterministic ordering
+        includedFiles.sort { $0.path < $1.path }
+
+        // Build content
+        var parts: [String] = []
+        for fileURL in includedFiles {
+            var rel = fileURL.path
+            if rel.hasPrefix(projectDir.path + "/") {
+                rel = String(rel.dropFirst(projectDir.path.count + 1))
+            }
+            let data: Data
+            do {
+                data = try Data(contentsOf: fileURL)
+            } catch {
+                parts.append("----- FILE: \(rel) -----\n")
+                parts.append("(could not read file: \(error))\n\n")
+                continue
+            }
+
+            if let text = String(data: data, encoding: .utf8) {
+                parts.append("----- FILE: \(rel) -----\n")
+                parts.append(text)
+                if !text.hasSuffix("\n") { parts.append("\n") }
+                parts.append("\n")
+            } else {
+                parts.append("----- FILE (binary): \(rel) -----\n")
+                parts.append("(binary, \(data.count) bytes — base64 below)\n")
+                let b64 = data.base64EncodedString()
+                let chunk = 76
+                var idx = b64.startIndex
+                while idx < b64.endIndex {
+                    let end = b64.index(idx, offsetBy: chunk, limitedBy: b64.endIndex) ?? b64.endIndex
+                    parts.append(String(b64[idx..<end]))
+                    parts.append("\n")
+                    idx = end
+                }
+                parts.append("\n")
+            }
+        }
+
+        let header = """
+    Pack generated for project: \(projectNameCandidate.isEmpty ? "project" : projectNameCandidate)
+    Source path: \(path)
+    Generated at: \(ISO8601DateFormatter().string(from: Date()))
+    
+    """
+
+        let final = header + parts.joined()
+
+        // Write final content (overwrites candidate file if it exists)
+        do {
+            try final.write(to: candidate, atomically: true, encoding: .utf8)
+        } catch {
+            throw PackError.cannotWrite("Failed to write pack to \(candidate.path): \(error)")
+        }
+
+        return candidate
+    }
+}
+
+// small helper to remove prefix safely
+fileprivate extension String {
+    func removingPrefix(_ prefix: String) -> String? {
+        guard self.hasPrefix(prefix) else { return nil }
+        return String(self.dropFirst(prefix.count))
+    }
+}
+
+----- FILE: Tests/MintyTests/Fixtures/SampleProject/Sources/Greeter.swift -----
+public struct Greeter {
+    public init() {}
+
+    public func greet(name: String) -> String {
+        "Hello, \(name)!"
+    }
+}
+
+----- FILE: Tests/MintyTests/Fixtures/SampleProject/Tests/GreeterTests.swift -----
+import XCTest
+
+final class GreeterTests: XCTestCase {
+    func test_greet() {
+        let greeter = Greeter()
+        XCTAssertEqual(greeter.greet(name: "Minty"), "Hello, Minty!")
+    }
+
+    func test_failure_example() {
+        let greeter = Greeter()
+        // Intentional mismatch to simulate a failing assertion in logs.
+        XCTAssertEqual(greeter.greet(name: "World"), "Hi, World!")
+    }
+}
+
+----- FILE: Tests/MintyTests/Fixtures/expected_failures_swift_test.txt -----
+# Minty Blob (failures)
+
+Log: SwiftTestFail.log
+Root: SampleProject
+
+===== Failures (selected lines) =====
+/tmp/SampleProject/Tests/GreeterTests.swift:10: error: -[SampleProjectTests.GreeterTests test_failure_example] : XCTAssertEqual failed: ("Hello, World!") is not equal to ("Hi, World!") -
+/tmp/SampleProject/Sources/Greeter.swift:3: note: -[SampleProjectTests.GreeterTests test_failure_example] : Note line.
+
+===== Files =====
+----- FILE: Sources/Greeter.swift
+```swift
+public struct Greeter {
+    public init() {}
+
+    public func greet(name: String) -> String {
+        "Hello, \(name)!"
+    }
+}
+```
+
+----- FILE: Tests/GreeterTests.swift
+```swift
+import XCTest
+
+final class GreeterTests: XCTestCase {
+    func test_greet() {
+        let greeter = Greeter()
+        XCTAssertEqual(greeter.greet(name: "Minty"), "Hello, Minty!")
+    }
+
+    func test_failure_example() {
+        let greeter = Greeter()
+        // Intentional mismatch to simulate a failing assertion in logs.
+        XCTAssertEqual(greeter.greet(name: "World"), "Hi, World!")
+    }
+}
+```
+
+
+----- FILE: Tests/MintyTests/Fixtures/expected_project_pack.txt -----
+# Minty Blob (project)
+
+Root: SampleProject
+Files: 2
+
+----- FILE: Sources/Greeter.swift
+```swift
+public struct Greeter {
+    public init() {}
+
+    public func greet(name: String) -> String {
+        "Hello, \(name)!"
+    }
+}
+```
+
+----- FILE: Tests/GreeterTests.swift
+```swift
+import XCTest
+
+final class GreeterTests: XCTestCase {
+    func test_greet() {
+        let greeter = Greeter()
+        XCTAssertEqual(greeter.greet(name: "Minty"), "Hello, Minty!")
+    }
+
+    func test_failure_example() {
+        let greeter = Greeter()
+        // Intentional mismatch to simulate a failing assertion in logs.
+        XCTAssertEqual(greeter.greet(name: "World"), "Hi, World!")
+    }
+}
+```
+
+
+----- FILE: Tests/MintyTests/Fixtures/swift_test_fail.txt -----
+[0/1] Planning build
+[1/1] Compiling plugin GenerateManual
+[2/2] Compiling plugin GenerateDoccReference
+Building for debugging...
+[2/9] Copying Fixtures
+[3/9] Write swift-version--58304C5D6DBC2206.txt
+[4/7] Linking minty
+[5/7] Applying minty
+[6/7] Linking MintyPackageTests
+Build complete! (2.60s)
+Test Suite 'All tests' started at 2025-09-12 13:20:00.437.
+Test Suite 'MintyPackageTests.xctest' started at 2025-09-12 13:20:00.445.
+Test Suite 'MintyTests' started at 2025-09-12 13:20:00.445.
+Test Case '-[MintyTests.MintyTests testCLIfailuresLatestDiscoversLog]' started.
+Test Case '-[MintyTests.MintyTests testCLIfailuresLatestDiscoversLog]' passed (0.004 seconds).
+Test Case '-[MintyTests.MintyTests testCLIfailuresLogPathProducesFailuresReport]' started.
+Test Case '-[MintyTests.MintyTests testCLIfailuresLogPathProducesFailuresReport]' passed (0.001 seconds).
+Test Case '-[MintyTests.MintyTests testCLIpackDefaultCreatesMintyTxtInCwd]' started.
+/Users/nunez/Code/Minty/Tests/MintyTests/MintyTests.swift:173: error: -[MintyTests.MintyTests testCLIpackDefaultCreatesMintyTxtInCwd] : failed: caught error: "Error Domain=MintyTests Code=1 "Fixture not found: /Users/nunez/Code/Minty/MintyTests/Fixtures/SampleProject" UserInfo={NSLocalizedDescription=Fixture not found: /Users/nunez/Code/Minty/MintyTests/Fixtures/SampleProject}"
+Test Case '-[MintyTests.MintyTests testCLIpackDefaultCreatesMintyTxtInCwd]' failed (0.029 seconds).
+Test Case '-[MintyTests.MintyTests testCLIpackExplicitPathCreatesMintyBasename]' started.
+/Users/nunez/Code/Minty/Tests/MintyTests/MintyTests.swift:173: error: -[MintyTests.MintyTests testCLIpackExplicitPathCreatesMintyBasename] : failed: caught error: "Error Domain=MintyTests Code=1 "Fixture not found: /Users/nunez/Code/Minty/MintyTests/Fixtures/SampleProject" UserInfo={NSLocalizedDescription=Fixture not found: /Users/nunez/Code/Minty/MintyTests/Fixtures/SampleProject}"
+Test Case '-[MintyTests.MintyTests testCLIpackExplicitPathCreatesMintyBasename]' failed (0.001 seconds).
+Test Case '-[MintyTests.MintyTests testPackCreatesMintyFileAndHandlesCollisions]' started.
+/Users/nunez/Code/Minty/Tests/MintyTests/MintyTests.swift:173: error: -[MintyTests.MintyTests testPackCreatesMintyFileAndHandlesCollisions] : failed: caught error: "Error Domain=MintyTests Code=1 "Fixture not found: /Users/nunez/Code/Minty/MintyTests/Fixtures/SampleProject" UserInfo={NSLocalizedDescription=Fixture not found: /Users/nunez/Code/Minty/MintyTests/Fixtures/SampleProject}"
+Test Case '-[MintyTests.MintyTests testPackCreatesMintyFileAndHandlesCollisions]' failed (0.001 seconds).
+Test Suite 'MintyTests' failed at 2025-09-12 13:20:00.481.
+	 Executed 5 tests, with 3 failures (3 unexpected) in 0.037 (0.037) seconds
+Test Suite 'MintyPackageTests.xctest' failed at 2025-09-12 13:20:00.481.
+	 Executed 5 tests, with 3 failures (3 unexpected) in 0.037 (0.037) seconds
+Test Suite 'All tests' failed at 2025-09-12 13:20:00.481.
+	 Executed 5 tests, with 3 failures (3 unexpected) in 0.037 (0.045) seconds
+􀟈  Test run started.
+􀄵  Testing Library Version: 124.4
+􀄵  Target Platform: arm64e-apple-macos14.0
+􁁛  Test run with 0 tests passed after 0.001 seconds.
+
+----- FILE: Tests/MintyTests/Fixtures/xcodebuild_test_fail.txt -----
+failed: caught error: "Error Domain=MintyTests Code=1 "Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject" UserInfo={NSLocalizedDescription=Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject}"
+failed: caught error: "Error Domain=MintyTests Code=1 "Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject" UserInfo={NSLocalizedDescription=Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject}"
+failed: caught error: "Error Domain=MintyTests Code=1 "Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject" UserInfo={NSLocalizedDescription=Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject}"
+failed
+2025-09-12T13:24:49.629+0200
+2025-09-12T13:24:42.529+0200
+failed: caught error: "Error Domain=MintyTests Code=1 "Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject" UserInfo={NSLocalizedDescription=Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject}"
+failed: caught error: "Error Domain=MintyTests Code=1 "Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject" UserInfo={NSLocalizedDescription=Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject}"
+failed: caught error: "Error Domain=MintyTests Code=1 "Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject" UserInfo={NSLocalizedDescription=Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject}"
+
+----- FILE: Tests/MintyTests/MintyTests.swift -----
+import XCTest
+@testable import MintyCore
+
+#if os(Linux)
+import Glibc
+#else
+import Darwin
+#endif
+
+final class MintyTests: XCTestCase {
+    // ---------------------------------------------------------------------
+    // CLI behaviour tests (pack default / explicit path and failures).
+    // These use the provided Fixtures to make the tests deterministic.
+    // ---------------------------------------------------------------------
+
+    func testCLIpackDefaultCreatesMintyTxtInCwd() throws {
+        let fm = FileManager.default
+        let tmpDir = try fm.createTemporaryDirectory(prefix: "minty-cli-default")
+        defer { try? fm.removeItem(at: tmpDir) }
+
+        // copy fixture into projectDir and run CLI with cwd set to that project
+        let fixtureURL = try Self.fixtureURL(named: "SampleProject")
+        let projectDir = tmpDir.appendingPathComponent("ProjectRoot")
+        try fm.copyItem(at: fixtureURL, to: projectDir)
+
+        let originalWD = fm.currentDirectoryPath
+        fm.changeCurrentDirectoryPath(projectDir.path)
+        defer { fm.changeCurrentDirectoryPath(originalWD) }
+
+        // Run CLI as if user ran: `swift run minty pack`
+        _ = try CLI.run(arguments: ["minty", "pack"])
+
+        // expected behavior: create minty.txt (or minty-1.txt etc.)
+        let dirContents = try fm.contentsOfDirectory(atPath: projectDir.path)
+        let mintyFiles = dirContents.filter { $0.hasPrefix("minty") && $0.hasSuffix(".txt") }
+        XCTAssertFalse(mintyFiles.isEmpty, "Expected a minty*.txt file to be created in cwd")
+    }
+
+    func testCLIpackExplicitPathCreatesMintyBasename() throws {
+        let fm = FileManager.default
+        let tmpDir = try fm.createTemporaryDirectory(prefix: "minty-cli-explicit")
+        defer { try? fm.removeItem(at: tmpDir) }
+
+        // copy fixture into MyApp
+        let fixtureURL = try Self.fixtureURL(named: "SampleProject")
+        let projectDir = tmpDir.appendingPathComponent("MyApp")
+        try fm.copyItem(at: fixtureURL, to: projectDir)
+
+        let originalWD = fm.currentDirectoryPath
+        fm.changeCurrentDirectoryPath(tmpDir.path)
+        defer { fm.changeCurrentDirectoryPath(originalWD) }
+
+        // Run CLI as if user ran: `swift run minty pack <path>`
+        _ = try CLI.run(arguments: ["minty", "pack", projectDir.path])
+
+        // intended behavior: minty-MyApp.txt (or with suffixes on collision)
+        let dirContents = try fm.contentsOfDirectory(atPath: tmpDir.path)
+        let expectedPrefix = "minty-MyApp"
+        let found = dirContents.first { $0.hasPrefix(expectedPrefix) && $0.hasSuffix(".txt") }
+        XCTAssertNotNil(found, "Expected a file named starting with \(expectedPrefix).txt to be created")
+    }
+
+    func testCLIfailuresLogPathProducesFailuresReport() throws {
+        let fm = FileManager.default
+        let tmpDir = try fm.createTemporaryDirectory(prefix: "minty-failures-test")
+        defer { try? fm.removeItem(at: tmpDir) }
+
+        let logFile = tmpDir.appendingPathComponent("SwiftTestFail.log")
+        let contents = """
+        TestCase '-[ExampleTests testThatDoesThing]' started.
+        error: XCTAssertTrue failed - expected true
+        Test Case '-[ExampleTests testThatDoesThing]' failed.
+        """
+        try contents.write(to: logFile, atomically: true, encoding: .utf8)
+
+        let originalWD = fm.currentDirectoryPath
+        fm.changeCurrentDirectoryPath(tmpDir.path)
+        defer { fm.changeCurrentDirectoryPath(originalWD) }
+
+        // Run CLI: failures -l <log>
+        let out = try CLI.run(arguments: ["minty", "failures", "-l", logFile.path])
+        XCTAssertTrue(out.lowercased().contains("failures from") || out.lowercased().contains("wrote failures report"))
+    }
+
+    func testCLIfailuresLatestDiscoversLog() throws {
+        let fm = FileManager.default
+        let tmpDir = try fm.createTemporaryDirectory(prefix: "minty-failures-latest")
+        defer { try? fm.removeItem(at: tmpDir) }
+
+        let logFile = tmpDir.appendingPathComponent("RecentRun.log")
+        try "error: something failed\n".write(to: logFile, atomically: true, encoding: .utf8)
+
+        let originalWD = fm.currentDirectoryPath
+        fm.changeCurrentDirectoryPath(tmpDir.path)
+        defer { fm.changeCurrentDirectoryPath(originalWD) }
+
+        // Run CLI: failures --latest
+        let out = try CLI.run(arguments: ["minty", "failures", "--latest"])
+        XCTAssertTrue(out.lowercased().contains("failures from") || out.lowercased().contains("wrote failures report"))
+    }
+
+    func testCLIpackDotCreatesMintyTxtInCwd() throws {
+        let fm = FileManager.default
+        let tmpDir = try fm.createTemporaryDirectory(prefix: "minty-cli-dot")
+        defer { try? fm.removeItem(at: tmpDir) }
+
+        // copy fixture into projectDir and run CLI with cwd set to that project
+        let fixtureURL = try Self.fixtureURL(named: "SampleProject")
+        let projectDir = tmpDir.appendingPathComponent("ProjectRoot")
+        try fm.copyItem(at: fixtureURL, to: projectDir)
+
+        let originalWD = fm.currentDirectoryPath
+        fm.changeCurrentDirectoryPath(projectDir.path)
+        defer { fm.changeCurrentDirectoryPath(originalWD) }
+
+        // Run CLI as if user ran: `swift run minty pack .`
+        _ = try CLI.run(arguments: ["minty", "pack", "."])
+
+        // expected behavior: create minty.txt (or minty-1.txt etc.) in cwd
+        let dirContents = try fm.contentsOfDirectory(atPath: projectDir.path)
+        let mintyFiles = dirContents.filter { $0.hasPrefix("minty") && $0.hasSuffix(".txt") }
+        XCTAssertFalse(mintyFiles.isEmpty, "Expected a minty*.txt file to be created in cwd when passing '.' explicitly")
+    }
+
+    // MARK: - .mintyignore + deterministic ordering tests
+
+    /// Ensure default ignored paths (like .git, .build) are NOT included in the pack output.
+    func testPackSkipsDefaultIgnoredEntries() throws {
+        let fm = FileManager.default
+        let tmp = try fm.createTemporaryDirectory(prefix: "minty-ignore-default")
+        defer { try? fm.removeItem(at: tmp) }
+
+        // copy sample fixture project into the tmp dir
+        let fixture = try Self.fixtureURL(named: "SampleProject")
+        let project = tmp.appendingPathComponent("SampleProject")
+        try fm.copyItem(at: fixture, to: project)
+
+        // create default ignored dirs inside project
+        try fm.createDirectory(at: project.appendingPathComponent(".git"), withIntermediateDirectories: true)
+        try "ignore".write(to: project.appendingPathComponent(".git/HEAD"), atomically: true, encoding: .utf8)
+        try fm.createDirectory(at: project.appendingPathComponent(".build"), withIntermediateDirectories: true)
+        try "ignored".write(to: project.appendingPathComponent(".build/xxx"), atomically: true, encoding: .utf8)
+
+        // Run pack -> returns the created file URL
+        let outURL = try Pack.pack(path: project.path, output: nil)
+        let content = try String(contentsOf: outURL, encoding: .utf8)
+
+        XCTAssertFalse(content.contains(".git/"), "Pack must not include .git contents by default")
+        XCTAssertFalse(content.contains(".build/"), "Pack must not include .build contents by default")
+    }
+
+    /// Ensure .mintyignore entries cause files/dirs to be omitted from the pack.
+    func testPackRespectsMintyignoreFile() throws {
+        let fm = FileManager.default
+        let tmp = try fm.createTemporaryDirectory(prefix: "minty-ignore-file")
+        defer { try? fm.removeItem(at: tmp) }
+
+        // copy sample fixture project into the tmp dir
+        let fixture = try Self.fixtureURL(named: "SampleProject")
+        let project = tmp.appendingPathComponent("SampleProject")
+        try fm.copyItem(at: fixture, to: project)
+
+        // create a Fixtures directory inside the project that we'd like to ignore
+        try fm.createDirectory(at: project.appendingPathComponent("Fixtures"), withIntermediateDirectories: true)
+        try "this should be ignored".write(to: project.appendingPathComponent("Fixtures/ignored.txt"), atomically: true, encoding: .utf8)
+
+        // create a file matching a glob pattern we want ignored
+        try "log contents".write(to: project.appendingPathComponent("server.log"), atomically: true, encoding: .utf8)
+
+        // write .mintyignore: ignore Fixtures and *.log
+        let mintyignore = """
+    # ignore fixtures dir and logs
+    Fixtures
+    *.log
+    
+    """
+        try mintyignore.write(to: project.appendingPathComponent(".mintyignore"), atomically: true, encoding: .utf8)
+
+        // Run pack
+        let outURL = try Pack.pack(path: project.path, output: nil)
+        let content = try String(contentsOf: outURL, encoding: .utf8)
+
+        XCTAssertFalse(content.contains("Fixtures/ignored.txt"), ".mintyignore 'Fixtures' entry must exclude that directory")
+        XCTAssertFalse(content.contains("server.log"), ".mintyignore '*.log' entry must exclude matching files")
+    }
+
+    /// Ensure repeated pack runs for the same project produce identical *content* (deterministic ordering).
+    func testPackProducesDeterministicOutput() throws {
+        let fm = FileManager.default
+        let tmp = try fm.createTemporaryDirectory(prefix: "minty-deterministic")
+        defer { try? fm.removeItem(at: tmp) }
+
+        // copy sample fixture project into the tmp dir
+        let fixture = try Self.fixtureURL(named: "SampleProject")
+        let project = tmp.appendingPathComponent("SampleProject")
+        try fm.copyItem(at: fixture, to: project)
+
+        // add a couple of extra files to Sources to make ordering relevant
+        try "one".write(to: project.appendingPathComponent("Sources/a.txt"), atomically: true, encoding: .utf8)
+        try "two".write(to: project.appendingPathComponent("Sources/b.txt"), atomically: true, encoding: .utf8)
+
+        // Run pack twice (two separate files will be created) and compare contents
+        let out1 = try Pack.pack(path: project.path, output: nil)
+        let out2 = try Pack.pack(path: project.path, output: nil)
+
+        let c1 = try String(contentsOf: out1, encoding: .utf8)
+        let c2 = try String(contentsOf: out2, encoding: .utf8)
+
+        XCTAssertEqual(c1, c2, "Pack output must be deterministic: two runs should produce identical contents")
+    }
+
+    /// Ensures running pack repeatedly *replaces* the same minty file (no -2/-3).
+    func testPackReplacesMintyFileOnRerun() throws {
+        let fileManager = FileManager.default
+        let temporaryDirectoryURL = try fileManager.createTemporaryDirectory(prefix: "minty-replace")
+        defer { try? fileManager.removeItem(at: temporaryDirectoryURL) }
+
+        // Copy fixture project into temp directory
+        let fixtureURL = try Self.fixtureURL(named: "SampleProject")
+        let projectDirectoryURL = temporaryDirectoryURL.appendingPathComponent("SampleProject")
+        try fileManager.copyItem(at: fixtureURL, to: projectDirectoryURL)
+
+        // First run: create pack
+        let firstURL = try Pack.pack(path: projectDirectoryURL.path, output: nil)
+        XCTAssertTrue(fileManager.fileExists(atPath: firstURL.path), "First pack file should exist")
+
+        let firstContents = try Data(contentsOf: firstURL)
+
+        // Small pause to make timestamp/content difference likely (Generated at timestamp is included in content)
+        sleep(1)
+
+        // Second run: should overwrite the *same* file
+        let secondURL = try Pack.pack(path: projectDirectoryURL.path, output: nil)
+        XCTAssertEqual(firstURL.path, secondURL.path, "Expected the same filename to be reused (overwrite)")
+
+        let secondContents = try Data(contentsOf: secondURL)
+
+        // Contents should differ because we include a timestamp in the generated content
+        XCTAssertNotEqual(firstContents, secondContents, "Expected overwritten file to have updated contents (different timestamp)")
+    }
+}
+
+fileprivate extension FileManager {
+    /// Create and return a unique temporary directory for a test.
+    func createTemporaryDirectory(prefix: String = "tmp") throws -> URL {
+        let url = temporaryDirectory.appendingPathComponent("\(prefix)-\(UUID().uuidString)")
+        try createDirectory(at: url, withIntermediateDirectories: true)
+        return url
+    }
+
+    /// Create a minimal project structure that `PackService` will accept.
+    /// (kept for compatibility; tests now prefer using Fixtures)
+    func createMinimalProject(at url: URL) throws {
+        try createDirectory(at: url, withIntermediateDirectories: true)
+        // Create a couple of small files so pack file sizes > 0 in collision test.
+        let f1 = url.appendingPathComponent("README.md")
+        try "# Minimal\n".write(to: f1, atomically: true, encoding: .utf8)
+        let f2 = url.appendingPathComponent("Package.swift")
+        try "// placeholder\n".write(to: f2, atomically: true, encoding: .utf8)
+    }
+}
+
+private extension MintyTests {
+    /// Find a fixture by name. Try several likely locations (source layout,
+    /// current working directory, and an optional env override).
+    static func fixtureURL(named name: String) throws -> URL {
+        let fm = FileManager.default
+        let currentFile = URL(fileURLWithPath: #file) // path of this test source at compile-time
+        let testsDir = currentFile.deletingLastPathComponent() // e.g. .../Tests/MintyTests
+        let repoCwd = URL(fileURLWithPath: fm.currentDirectoryPath) // useful when running swift test
+
+        // Allow override via env var for CI or local runs
+        if let override = ProcessInfo.processInfo.environment["MINTY_FIXTURES_DIR"], !override.isEmpty {
+            let overrideURL = URL(fileURLWithPath: override).appendingPathComponent(name)
+            if fm.fileExists(atPath: overrideURL.path) { return overrideURL }
+        }
+
+        // Candidate fixture directories to try (in order)
+        let candidates: [URL] = [
+            // relative to this test source file: Tests/MintyTests/Fixtures/<name>
+            testsDir.appendingPathComponent("Fixtures").appendingPathComponent(name),
+
+            // maybe #file resolved to .../MintyTests/MintyTests.swift (missing Tests/) — try parent + Fixtures
+            testsDir.deletingLastPathComponent().appendingPathComponent("Fixtures").appendingPathComponent(name),
+
+            // repo cwd + Tests/MintyTests/Fixtures/<name>
+            repoCwd.appendingPathComponent("Tests").appendingPathComponent("MintyTests").appendingPathComponent("Fixtures").appendingPathComponent(name),
+
+            // repo cwd + MintyTests/Fixtures/<name> (some SwiftPM layouts)
+            repoCwd.appendingPathComponent("MintyTests").appendingPathComponent("Fixtures").appendingPathComponent(name),
+
+            // repo cwd + Tests/Fixtures/<name> (general)
+            repoCwd.appendingPathComponent("Tests").appendingPathComponent("Fixtures").appendingPathComponent(name)
+        ]
+
+        // Return the first existing candidate
+        for candidate in candidates {
+            if fm.fileExists(atPath: candidate.path) {
+                return candidate
+            }
+        }
+
+        // None found: include helpful diagnostic in the thrown error
+        let tried = candidates.map { $0.path }.joined(separator: "\n")
+        throw NSError(domain: "MintyTests", code: 1, userInfo: [
+            NSLocalizedDescriptionKey: "Fixture not found. Tried:\n\(tried)"
+        ])
+    }
 }
 

@@ -1,6 +1,6 @@
 Pack generated for project: SampleProject
 Source path: Tests/MintyTests/Fixtures/SampleProject
-Generated at: 2025-09-13T10:20:14Z
+Generated at: 2025-09-13T11:45:19Z
 ----- FILE: Sources/Greeter.swift -----
 public struct Greeter {
     public init() {}

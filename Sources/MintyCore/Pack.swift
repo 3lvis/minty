@@ -78,7 +78,7 @@ public struct Pack {
         let cwdURL = URL(fileURLWithPath: fm.currentDirectoryPath).resolvingSymlinksInPath().standardizedFileURL
         let isCwd = (path == ".") || (resolvedSource.path == cwdURL.path)
 
-        // Determine project root directory to walk
+        // Determine projectDir (the directory we should walk)
         let projectDir: URL = {
             var isDir: ObjCBool = false
             if fm.fileExists(atPath: resolvedSource.path, isDirectory: &isDir) {
@@ -88,7 +88,7 @@ public struct Pack {
             }
         }()
 
-        // Determine write directory and filename base
+        // Determine where to write the output
         let writeDir: URL
         if let out = output, !out.isEmpty {
             writeDir = URL(fileURLWithPath: out, isDirectory: true)
@@ -96,18 +96,17 @@ public struct Pack {
             writeDir = isCwd ? cwdURL : projectDir.deletingLastPathComponent()
         }
 
+        // Filename base
         let projectNameCandidate = resolvedSource.lastPathComponent
         let filenameBase = isCwd ? "minty" : "minty-\(projectNameCandidate)"
 
+        // Ensure write dir exists
         try fm.createDirectory(at: writeDir, withIntermediateDirectories: true)
 
-        var candidate = writeDir.appendingPathComponent("\(filenameBase).txt")
-        var suffix = 2
-        while fm.fileExists(atPath: candidate.path) {
-            candidate = writeDir.appendingPathComponent("\(filenameBase)-\(suffix).txt")
-            suffix += 1
-        }
+        // **Overwrite behavior**: write to the base filename, replacing any previous file.
+        let candidate = writeDir.appendingPathComponent("\(filenameBase).txt")
 
+        // (The rest of your enumeration / collecting / ignore / deterministic sorting code stays exactly as before.)
         // Default ignore lines (we always ignore these names)
         let defaultIgnores = [
             ".git",
@@ -198,14 +197,15 @@ public struct Pack {
         }
 
         let header = """
-        Pack generated for project: \(projectNameCandidate.isEmpty ? "project" : projectNameCandidate)
-        Source path: \(path)
-        Generated at: \(ISO8601DateFormatter().string(from: Date()))
-        
-        """
+    Pack generated for project: \(projectNameCandidate.isEmpty ? "project" : projectNameCandidate)
+    Source path: \(path)
+    Generated at: \(ISO8601DateFormatter().string(from: Date()))
+    
+    """
 
         let final = header + parts.joined()
 
+        // Write final content (overwrites candidate file if it exists)
         do {
             try final.write(to: candidate, atomically: true, encoding: .utf8)
         } catch {
