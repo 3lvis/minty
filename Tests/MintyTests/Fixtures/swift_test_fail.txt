@@ -1,0 +1,36 @@
+[0/1] Planning build
+[1/1] Compiling plugin GenerateManual
+[2/2] Compiling plugin GenerateDoccReference
+Building for debugging...
+[2/9] Copying Fixtures
+[3/9] Write swift-version--58304C5D6DBC2206.txt
+[4/7] Linking minty
+[5/7] Applying minty
+[6/7] Linking MintyPackageTests
+Build complete! (2.60s)
+Test Suite 'All tests' started at 2025-09-12 13:20:00.437.
+Test Suite 'MintyPackageTests.xctest' started at 2025-09-12 13:20:00.445.
+Test Suite 'MintyTests' started at 2025-09-12 13:20:00.445.
+Test Case '-[MintyTests.MintyTests testCLIfailuresLatestDiscoversLog]' started.
+Test Case '-[MintyTests.MintyTests testCLIfailuresLatestDiscoversLog]' passed (0.004 seconds).
+Test Case '-[MintyTests.MintyTests testCLIfailuresLogPathProducesFailuresReport]' started.
+Test Case '-[MintyTests.MintyTests testCLIfailuresLogPathProducesFailuresReport]' passed (0.001 seconds).
+Test Case '-[MintyTests.MintyTests testCLIpackDefaultCreatesMintyTxtInCwd]' started.
+/Users/nunez/Code/Minty/Tests/MintyTests/MintyTests.swift:173: error: -[MintyTests.MintyTests testCLIpackDefaultCreatesMintyTxtInCwd] : failed: caught error: "Error Domain=MintyTests Code=1 "Fixture not found: /Users/nunez/Code/Minty/MintyTests/Fixtures/SampleProject" UserInfo={NSLocalizedDescription=Fixture not found: /Users/nunez/Code/Minty/MintyTests/Fixtures/SampleProject}"
+Test Case '-[MintyTests.MintyTests testCLIpackDefaultCreatesMintyTxtInCwd]' failed (0.029 seconds).
+Test Case '-[MintyTests.MintyTests testCLIpackExplicitPathCreatesMintyBasename]' started.
+/Users/nunez/Code/Minty/Tests/MintyTests/MintyTests.swift:173: error: -[MintyTests.MintyTests testCLIpackExplicitPathCreatesMintyBasename] : failed: caught error: "Error Domain=MintyTests Code=1 "Fixture not found: /Users/nunez/Code/Minty/MintyTests/Fixtures/SampleProject" UserInfo={NSLocalizedDescription=Fixture not found: /Users/nunez/Code/Minty/MintyTests/Fixtures/SampleProject}"
+Test Case '-[MintyTests.MintyTests testCLIpackExplicitPathCreatesMintyBasename]' failed (0.001 seconds).
+Test Case '-[MintyTests.MintyTests testPackCreatesMintyFileAndHandlesCollisions]' started.
+/Users/nunez/Code/Minty/Tests/MintyTests/MintyTests.swift:173: error: -[MintyTests.MintyTests testPackCreatesMintyFileAndHandlesCollisions] : failed: caught error: "Error Domain=MintyTests Code=1 "Fixture not found: /Users/nunez/Code/Minty/MintyTests/Fixtures/SampleProject" UserInfo={NSLocalizedDescription=Fixture not found: /Users/nunez/Code/Minty/MintyTests/Fixtures/SampleProject}"
+Test Case '-[MintyTests.MintyTests testPackCreatesMintyFileAndHandlesCollisions]' failed (0.001 seconds).
+Test Suite 'MintyTests' failed at 2025-09-12 13:20:00.481.
+	 Executed 5 tests, with 3 failures (3 unexpected) in 0.037 (0.037) seconds
+Test Suite 'MintyPackageTests.xctest' failed at 2025-09-12 13:20:00.481.
+	 Executed 5 tests, with 3 failures (3 unexpected) in 0.037 (0.037) seconds
+Test Suite 'All tests' failed at 2025-09-12 13:20:00.481.
+	 Executed 5 tests, with 3 failures (3 unexpected) in 0.037 (0.045) seconds
+􀟈  Test run started.
+􀄵  Testing Library Version: 124.4
+􀄵  Target Platform: arm64e-apple-macos14.0
+􁁛  Test run with 0 tests passed after 0.001 seconds.

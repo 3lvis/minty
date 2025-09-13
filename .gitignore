@@ -30,7 +30,6 @@ Package.resolved
 *.dSYM
 *.dSYM.zip
 *.dSYM.tar.gz
-*.log
 
 # macOS
 *.DS_Store

@@ -1,0 +1,9 @@
+failed: caught error: "Error Domain=MintyTests Code=1 "Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject" UserInfo={NSLocalizedDescription=Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject}"
+failed: caught error: "Error Domain=MintyTests Code=1 "Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject" UserInfo={NSLocalizedDescription=Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject}"
+failed: caught error: "Error Domain=MintyTests Code=1 "Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject" UserInfo={NSLocalizedDescription=Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject}"
+failed
+2025-09-12T13:24:49.629+0200
+2025-09-12T13:24:42.529+0200
+failed: caught error: "Error Domain=MintyTests Code=1 "Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject" UserInfo={NSLocalizedDescription=Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject}"
+failed: caught error: "Error Domain=MintyTests Code=1 "Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject" UserInfo={NSLocalizedDescription=Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject}"
+failed: caught error: "Error Domain=MintyTests Code=1 "Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject" UserInfo={NSLocalizedDescription=Fixture not found: /private/tmp/MintyTests/Fixtures/SampleProject}"

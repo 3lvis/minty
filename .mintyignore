@@ -1,0 +1,8 @@
+.mintyignore
+.build
+.DS_Store
+node_modules
+*.xcresult
+*.log
+Fixtures
+Tests/*/Fixtures

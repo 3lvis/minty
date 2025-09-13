@@ -99,7 +99,9 @@ public enum CLI {
             }
 
             do {
-                try Pack.pack(path: pathArg, output: nil)
+                let outURL = try Pack.pack(path: pathArg, output: nil)
+                // mirror earlier behavior: print a short confirmation to stdout
+                print("Wrote pack to: \(outURL.lastPathComponent)")
             } catch {
                 throw CLIError.packFailed("\(error)")
             }
