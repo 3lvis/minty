@@ -99,9 +99,19 @@ public enum CLI {
             }
 
             do {
-                let outURL = try Pack.pack(path: pathArg, output: nil)
-                // mirror earlier behavior: print a short confirmation to stdout
-                print("Wrote pack to: \(outURL.lastPathComponent)")
+                let fm = FileManager.default
+
+                if pathArg != "." {
+                    // When an explicit path is provided, write the pack into the current
+                    // working directory (CWD) but use the requested project path as the source.
+                    let cwd = fm.currentDirectoryPath
+                    let outURL = try Pack.pack(path: pathArg, output: cwd)
+                    print("Wrote pack to: \(outURL.lastPathComponent)")
+                } else {
+                    // Packing the current directory -> write in-place (project dir)
+                    let outURL = try Pack.pack(path: pathArg, output: nil)
+                    print("Wrote pack to: \(outURL.lastPathComponent)")
+                }
             } catch {
                 throw CLIError.packFailed("\(error)")
             }

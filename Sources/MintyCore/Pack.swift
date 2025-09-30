@@ -40,17 +40,14 @@ fileprivate struct IgnoreMatcher {
     }
 
     func matches(_ relativePath: String, topLevelName: String) -> Bool {
-        // check exact names: either exact match on the top-level component or the entire rel path
         if exact.contains(relativePath) || exact.contains(topLevelName) {
             return true
         }
-        // check globs
         for re in regexes {
             let range = NSRange(relativePath.startIndex..<relativePath.endIndex, in: relativePath)
             if re.firstMatch(in: relativePath, options: [], range: range) != nil {
                 return true
             }
-            // also test topLevelName against globs
             let tRange = NSRange(topLevelName.startIndex..<topLevelName.endIndex, in: topLevelName)
             if re.firstMatch(in: topLevelName, options: [], range: tRange) != nil {
                 return true
@@ -74,10 +71,6 @@ public struct Pack {
             throw PackError.sourceNotFound(resolvedSource.path)
         }
 
-        // Canonicalize CWD
-        let cwdURL = URL(fileURLWithPath: fm.currentDirectoryPath).resolvingSymlinksInPath().standardizedFileURL
-        let isCwd = (path == ".") || (resolvedSource.path == cwdURL.path)
-
         // Determine projectDir (the directory we should walk)
         let projectDir: URL = {
             var isDir: ObjCBool = false
@@ -89,24 +82,23 @@ public struct Pack {
         }()
 
         // Determine where to write the output
-        let writeDir: URL
-        if let out = output, !out.isEmpty {
-            writeDir = URL(fileURLWithPath: out, isDirectory: true)
-        } else {
-            writeDir = isCwd ? cwdURL : projectDir.deletingLastPathComponent()
-        }
+        let writeDir: URL = {
+            if let out = output, !out.isEmpty {
+                return URL(fileURLWithPath: out, isDirectory: true)
+            }
+            // in-place default
+            return projectDir
+        }()
 
-        // Filename base
-        let projectNameCandidate = resolvedSource.lastPathComponent
-        let filenameBase = isCwd ? "minty" : "minty-\(projectNameCandidate)"
+        // Always use "minty" as the filename base (user requested minty.txt)
+        let filenameBase = "minty"
 
         // Ensure write dir exists
         try fm.createDirectory(at: writeDir, withIntermediateDirectories: true)
 
-        // **Overwrite behavior**: write to the base filename, replacing any previous file.
+        // Output candidate
         let candidate = writeDir.appendingPathComponent("\(filenameBase).txt")
 
-        // (The rest of your enumeration / collecting / ignore / deterministic sorting code stays exactly as before.)
         // Default ignore lines (we always ignore these names)
         let defaultIgnores = [
             ".git",
@@ -142,7 +134,7 @@ public struct Pack {
             guard var rel = u.path.removingPrefix(projectDir.path + "/") else {
                 continue
             }
-            if rel.hasPrefix("/") { rel.removeFirst() } // safe-guard
+            if rel.hasPrefix("/") { rel.removeFirst() }
             let components = rel.split(separator: "/")
             guard components.count > 0 else { continue }
             let top = String(components[0])
@@ -196,12 +188,19 @@ public struct Pack {
             }
         }
 
+        let df: ISO8601DateFormatter = {
+            let f = ISO8601DateFormatter()
+            f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            return f
+        }()
+
+        let projectNameCandidate = resolvedSource.lastPathComponent
         let header = """
-    Pack generated for project: \(projectNameCandidate.isEmpty ? "project" : projectNameCandidate)
-    Source path: \(path)
-    Generated at: \(ISO8601DateFormatter().string(from: Date()))
-    
-    """
+        Pack generated for project: \(projectNameCandidate.isEmpty ? "project" : projectNameCandidate)
+        Source path: \(path)
+        Generated at: \(df.string(from: Date()))
+        
+        """
 
         let final = header + parts.joined()
 

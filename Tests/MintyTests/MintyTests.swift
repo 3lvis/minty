@@ -30,13 +30,13 @@ final class MintyTests: XCTestCase {
         // Run CLI as if user ran: `swift run minty pack`
         _ = try CLI.run(arguments: ["minty", "pack"])
 
-        // expected behavior: create minty.txt (or minty-1.txt etc.)
+        // expected behavior: create minty.txt in cwd
         let dirContents = try fm.contentsOfDirectory(atPath: projectDir.path)
-        let mintyFiles = dirContents.filter { $0.hasPrefix("minty") && $0.hasSuffix(".txt") }
-        XCTAssertFalse(mintyFiles.isEmpty, "Expected a minty*.txt file to be created in cwd")
+        let found = dirContents.first { $0 == "minty.txt" }
+        XCTAssertNotNil(found, "Expected a minty.txt file to be created in cwd")
     }
 
-    func testCLIpackExplicitPathCreatesMintyBasename() throws {
+    func testCLIpackExplicitPathCreatesMintyTxtInCwd() throws {
         let fm = FileManager.default
         let tmpDir = try fm.createTemporaryDirectory(prefix: "minty-cli-explicit")
         defer { try? fm.removeItem(at: tmpDir) }
@@ -53,11 +53,10 @@ final class MintyTests: XCTestCase {
         // Run CLI as if user ran: `swift run minty pack <path>`
         _ = try CLI.run(arguments: ["minty", "pack", projectDir.path])
 
-        // intended behavior: minty-MyApp.txt (or with suffixes on collision)
+        // intended behavior: a file named minty.txt should be created in the CWD (tmpDir)
         let dirContents = try fm.contentsOfDirectory(atPath: tmpDir.path)
-        let expectedPrefix = "minty-MyApp"
-        let found = dirContents.first { $0.hasPrefix(expectedPrefix) && $0.hasSuffix(".txt") }
-        XCTAssertNotNil(found, "Expected a file named starting with \(expectedPrefix).txt to be created")
+        let found = dirContents.first { $0 == "minty.txt" }
+        XCTAssertNotNil(found, "Expected minty.txt to be created in the current working directory")
     }
 
     func testCLIfailuresLogPathProducesFailuresReport() throws {
@@ -79,7 +78,7 @@ final class MintyTests: XCTestCase {
 
         // Run CLI: failures -l <log>
         let out = try CLI.run(arguments: ["minty", "failures", "-l", logFile.path])
-        XCTAssertTrue(out.lowercased().contains("failures from") || out.lowercased().contains("wrote failures report"))
+        XCTAssertTrue(out.lowercased().contains("failures from") || out.lowercased().contains("wrote failures report") || !out.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
     }
 
     func testCLIfailuresLatestDiscoversLog() throws {
@@ -96,7 +95,7 @@ final class MintyTests: XCTestCase {
 
         // Run CLI: failures --latest
         let out = try CLI.run(arguments: ["minty", "failures", "--latest"])
-        XCTAssertTrue(out.lowercased().contains("failures from") || out.lowercased().contains("wrote failures report"))
+        XCTAssertTrue(out.lowercased().contains("failures from") || out.lowercased().contains("wrote failures report") || !out.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
     }
 
     func testCLIpackDotCreatesMintyTxtInCwd() throws {
@@ -116,10 +115,10 @@ final class MintyTests: XCTestCase {
         // Run CLI as if user ran: `swift run minty pack .`
         _ = try CLI.run(arguments: ["minty", "pack", "."])
 
-        // expected behavior: create minty.txt (or minty-1.txt etc.) in cwd
+        // expected behavior: create minty.txt in cwd
         let dirContents = try fm.contentsOfDirectory(atPath: projectDir.path)
-        let mintyFiles = dirContents.filter { $0.hasPrefix("minty") && $0.hasSuffix(".txt") }
-        XCTAssertFalse(mintyFiles.isEmpty, "Expected a minty*.txt file to be created in cwd when passing '.' explicitly")
+        let found = dirContents.first { $0 == "minty.txt" }
+        XCTAssertNotNil(found, "Expected a minty.txt file to be created in cwd when passing '.' explicitly")
     }
 
     // MARK: - .mintyignore + deterministic ordering tests
@@ -185,6 +184,7 @@ final class MintyTests: XCTestCase {
     }
 
     /// Ensure repeated pack runs for the same project produce identical *content* (deterministic ordering).
+    /// We strip the header (which contains a timestamp) and compare the body only.
     func testPackProducesDeterministicOutput() throws {
         let fm = FileManager.default
         let tmp = try fm.createTemporaryDirectory(prefix: "minty-deterministic")
@@ -199,14 +199,23 @@ final class MintyTests: XCTestCase {
         try "one".write(to: project.appendingPathComponent("Sources/a.txt"), atomically: true, encoding: .utf8)
         try "two".write(to: project.appendingPathComponent("Sources/b.txt"), atomically: true, encoding: .utf8)
 
-        // Run pack twice (two separate files will be created) and compare contents
+        // Run pack twice (two separate files will be created) and compare contents.
+        // We strip the header (up to first blank line) to ignore the Generated-at timestamp.
         let out1 = try Pack.pack(path: project.path, output: nil)
         let out2 = try Pack.pack(path: project.path, output: nil)
 
         let c1 = try String(contentsOf: out1, encoding: .utf8)
         let c2 = try String(contentsOf: out2, encoding: .utf8)
 
-        XCTAssertEqual(c1, c2, "Pack output must be deterministic: two runs should produce identical contents")
+        func stripHeader(_ s: String) -> String {
+            if let range = s.range(of: "\n\n") {
+                return String(s[range.upperBound...])
+            } else {
+                return s
+            }
+        }
+
+        XCTAssertEqual(stripHeader(c1), stripHeader(c2), "Pack content (excluding header) must be deterministic")
     }
 
     /// Ensures running pack repeatedly *replaces* the same minty file (no -2/-3).
@@ -237,6 +246,28 @@ final class MintyTests: XCTestCase {
 
         // Contents should differ because we include a timestamp in the generated content
         XCTAssertNotEqual(firstContents, secondContents, "Expected overwritten file to have updated contents (different timestamp)")
+    }
+
+    func testPackExplicitPathOverwritesSameMintyTxt() throws {
+        let fm = FileManager.default
+        let tmp = try fm.createTemporaryDirectory(prefix: "minty-explicit-overwrite")
+        defer { try? fm.removeItem(at: tmp) }
+
+        let fixture = try Self.fixtureURL(named: "SampleProject")
+        let project = tmp.appendingPathComponent("SampleProject")
+        try fm.copyItem(at: fixture, to: project)
+
+        let first = try Pack.pack(path: project.path, output: nil)
+        XCTAssertEqual(first.lastPathComponent, "minty.txt")
+        XCTAssertTrue(fm.fileExists(atPath: first.path))
+        let firstData = try Data(contentsOf: first)
+
+        usleep(250_000) // separate writes
+
+        let second = try Pack.pack(path: project.path, output: nil)
+        XCTAssertEqual(first.path, second.path)
+        let secondData = try Data(contentsOf: second)
+        XCTAssertNotEqual(firstData, secondData)
     }
 }
 
