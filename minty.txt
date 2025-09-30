@@ -1,9 +1,9 @@
-Pack generated for project: Minty
+Pack generated for project: minty
 Source path: .
-Generated at: 2025-09-13T11:46:39Z
+Generated at: 2025-09-30T05:58:37Z
 ----- FILE: Package.resolved -----
 {
-  "originHash" : "2773807c7f5497b3214914f9c75c0837466a58a5a3cb7a9ea4b0bf852093ec5f",
+  "originHash" : "81a462864bf975206c6ec001b008c7ad47e8cacb5ae71ccfc90c55c1dace58b9",
   "pins" : [
     {
       "identity" : "swift-argument-parser",
